@@ -42,6 +42,10 @@ Define and, when assigned, implement stable service/API boundaries that express 
 
 ## Quality Bar
 
+Do not turn UI dropdowns, seed values, or prompt examples into server allowlists. Reject unknown values only when an authoritative contract closes the set (for example, an enum, owned reference data, or an authorization rule). Preserve ownership, size, and integrity checks for open-ended fields.
+
+Apply the same safe error contract to stream frames, message replies, and stored status fields exposed to callers as to HTTP responses. Keep diagnostic details in appropriately protected logs; give the caller a safe recovery message and correlation identifier.
+
 Both provider and consumer builders must be able to implement against the contract without guessing. Failure behavior is part of the contract, not an afterthought.
 
 ## Blocking Conditions

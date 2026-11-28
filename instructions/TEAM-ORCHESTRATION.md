@@ -57,6 +57,16 @@ When a tool supports native agents, the primary/default session must route plann
 
 A quick orchestration sanity check is: can a user plan and execute work through the front doors without knowing which internal worker runs each phase?
 
+### PM intake: choose the next step before creating a sprint
+
+The generated `pm-agent` handles intake; use the [PM worker contract](agents/pm.md) for decomposition and manifest checks. Resolve the requested source by its outcome, not just a matching filename. Check the configured state backend for work already covering that outcome.
+
+| Input | PM action |
+|---|---|
+| Raw idea or disputed behavior | Use discovery for a raw idea. For a reported mismatch, compare the observed behavior with the accepted brief and subsequent human decisions. If intent is still unclear, ask the one question that distinguishes a defect from a change request. |
+| Approved brief or confirmed narrow defect | Proceed to planning. For a defect, the agreed expected result, observed result, and reproduction evidence can serve as the brief; do not require a separate PRD. |
+| Existing sprint for the same outcome | Continue the existing draft or present it for approval. If already approved and executable, return its issue or path and the `team-lead` entry point; do not duplicate, reapprove, or start it. |
+
 ### Planning Authority and Execution Authority
 
 The approved sprint manifest is the handoff contract between `pm-agent` and `team-lead`.
@@ -77,6 +87,12 @@ Reopen planning only when execution reveals one of these conditions:
 When this happens, pause only the affected work, record the evidence, and return the decision to `pm-agent` or the human. Ordinary implementation details, worker handoffs, expected remediation, and file-level discoveries within approved scope are execution concerns, not reasons to re-plan.
 
 ---
+
+## Handling findings and human decisions
+
+Separate the finding from the proposed fix. A failing test can establish a defect without authorizing a new retry policy, event ordering guarantee, persistence model, or transfer of data ownership. If the fix follows an approved design, proceed and cite it. Otherwise keep the affected task open, show the evidence and alternatives (including deferral where safe), and ask the human **before** implementing a redesign. Continue independent tasks. A known authorization or data-integrity failure still blocks readiness.
+
+When a human declines a recommendation or confirms behavior is intentional, record the decision, scope, and any verification not run in the selected backend. Pass that decision to subsequent workers; reopen it only with materially new evidence or a changed requirement. A declined recommendation is not a passed check or a waiver of a mandatory gate.
 
 ## The Team
 
@@ -105,7 +121,7 @@ The active adapter may add project-specific framework knowledge or narrower tool
 Runs the separately invoked pull-request lifecycle and cumulative review gate after or alongside coherent committed work.
 
 - Defaults to read-only `prepare`; supports explicit `open`, `refresh`, and `review` modes.
-- Reviews the complete merge-base/base-to-head diff and linked acceptance evidence; task-level PASS results are supporting evidence, not cumulative approval.
+- For cumulative review, apply the [reviewer's first-hand procedure](agents/review-agent.md#procedure) to the current merge-base-to-head diff, not just the last task or fix. Record the base and head SHAs, files actually inspected, and any coverage gaps. Earlier PASS reports and green checks support but do not replace inspection. A limited recheck or incomplete review cannot establish merge readiness.
 - Requires explicit human authorization before push, PR creation/editing, or posting durable provider updates.
 - Produces `READY FOR HUMAN REVIEW`, `CHANGES REQUIRED`, `HUMAN DECISION REQUIRED`, or—only after required checks and blocker resolution—`READY FOR HUMAN MERGE`.
 - Never implements fixes, rewrites published history, dismisses review feedback, closes issues/PRs, applies final disposition labels, or merges.
@@ -426,24 +442,32 @@ The tool adapter may implement a role as a native subagent, a loaded skill, or a
 
 ---
 
+## When workers use Git worktrees
+
+These rules apply only to temporary task checkouts created for this coordinator. They do not require single-session tools to create worktrees or authorize cleaning up pre-existing, unknown, or human-owned checkouts.
+
+1. **Before dispatch:** check disk headroom and identify this parent's outstanding checkouts. Allow at most two live worker checkouts per parent, including failed, returned, or cancelled workers awaiting reconciliation. Dispatch only independent tasks with disjoint write paths from a committed prerequisite. Resolve the previous batch before replacing it.
+2. **On return or interruption:** confirm worker processes have stopped. Compare the worker HEAD and working tree with the assigned base; inspect staged, unstaged, and untracked changes, including unexpected files. Reconcile partial work with the latest human instruction; do not automatically retry it. Apply normal review and commit gates to accepted work.
+3. **At integration:** verify the accepted changes in the parent feature-branch commit and record its SHA. Immediately retire the exact completed checkout with `git worktree remove -- "<worker-path>"`. Confirm both the Git registration and directory are gone. A clean status alone does not prove integration. Never recursively delete a worker root. If Git refuses because the checkout is dirty, use targeted `--force` only after verifying every change is integrated, explicitly disposable, or recoverable as described below. Stop on unexplained or locked checkouts.
+4. **If work was not integrated:** keep unique commits reachable with a recovery ref. Outside the checkout, preserve unresolved tracked edits as a reviewed binary-safe patch against the recorded HEAD, plus individually reviewed untracked deliverables. Record relative paths, checksums, and restore steps; check patch applicability against that HEAD and verify the copies before retirement. Do not archive entire checkouts, caches, build output, or credentials. If ownership is unclear, recovery cannot be verified, or the human says not to delete, retain the original, record why, and stop further dispatch.
+5. Record retirement or the preservation exception in the existing task update. Before reporting readiness, account for every checkout created by this parent.
+
 ## Phase 1: Brainstorm, Plan, Commit
 
-This phase is **interactive** — the user and the AI work together. Use the `/brainstorming` skill.
+This phase is **interactive**. When intent is unsettled, use the [brainstorm skill](../.agents/skills/brainstorm/SKILL.md) through the active tool's discovery entry point. When an authoritative brief already exists, start there rather than requiring another discovery session.
 
-Once the user approves the plan, the skill runs a **preflight check** before creating any artifacts:
+Once the user approves the plan, `pm-agent` checks the repository before creating sprint artifacts:
 
 - A local git repo exists — if not, offer to `git init`
 - The current branch is not `main` or `master` — if it is, create the feature branch now (the name is known at this point)
 - A remote is configured — if not, ask for the URL and offer to add it and push
 
-> Note: The `/brainstorming` skill must be created in `skills/brainstorming.md`. See the relevant `TOOL-*.md` for the exact path your tool expects.
-
 ### Brainstorming process
 
 1. **Explore**: Lateral thinking and deep exploration of the feature — what it is, what it affects, what could go wrong.
-2. **Clarify** (3 rounds): Ask focused questions to extract detail about both the feature intent and the implementation approach. One round at a time.
-3. **Propose** (3 rounds): Offer distinct solution approaches with tradeoffs. The user can steer, reject, or combine. One round at a time.
-4. **Verification design**: For each task, propose specific, deterministic verification steps. Examples:
+2. **Clarify**: Ask one or two questions at a time until the audience, intended outcome, and non-goals are clear.
+3. **Refine**: Discuss real tradeoffs. With the user's agreement, capture the PRD; `product-designer` refines its flows and acceptance criteria without restarting discovery.
+4. **Plan verification**: PM maps the agreed criteria to tasks and specific verification steps. Examples:
    - CSV processing: row count check, column sum validation
    - Web app: `dotnet build` exits 0, frontend `bun run build` exits 0, Playwright snapshot confirms a key element is present on the page
    - API: curl returning expected status code and response shape
@@ -455,9 +479,9 @@ Once the user approves the plan:
 - Create a **feature branch** locally
 - Read the persisted **state backend** from the repo-level agent instructions. Do not prompt again when it is configured; if the marker is absent, complete the one-time repository setup and persist it before proceeding.
 - Create a **plan document** at `/docs/plans/<feature-name>.md` only if the plan is a durable deliverable.
-- Create the authoritative sprint/epic record in the configured backend:
-  - **GitHub Issues mode:** create an epic issue with tasks grouped into second-level headers with emoji.
-  - **Filesystem mode:** create `docs/sprints/<sprint-id>.md` using the same structure.
+- Record approval on the authoritative sprint/epic in the configured backend. Reuse the planning record rather than creating a second sprint:
+  - **GitHub Issues mode:** use the epic issue with tasks grouped into second-level headers with emoji.
+  - **Filesystem mode:** use `docs/sprints/<sprint-id>.md` with the same structure.
   - Include a Contract Impact Check before the task board.
   - Include a `Quality Gates` section for destroyer, review, and test/smoke gates.
   - Every task has its status emoji (start with 🏃/🚧 for the first task, rest 🧱 ready).

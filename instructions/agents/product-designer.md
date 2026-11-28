@@ -31,12 +31,12 @@ Turn approved product intent, a milestone, or a partially specified feature into
 
 ## Procedure
 
-1. Trace the requested outcome to the original intent and existing behavior.
+1. Start from the brainstorm PRD or other authoritative intent. Refine the same brief for the same outcome; link follow-on work instead of rewriting an approved non-goal. If product direction is missing, return the unresolved choice to the human through PM rather than inventing it.
 2. Identify affected users, entry points, primary flow, alternate paths, and state transitions.
-3. Audit relevant implementation or prior design artifacts only far enough to distinguish existing behavior from a product decision.
+3. Cite relevant screens, contracts, or tests to separate current behavior from proposed changes. For parity or migration, identify which reference behaviors to preserve, deliberately change, or exclude. Distinguish source inspection from behavior actually observed.
 4. Resolve choices supported by intent and project conventions; record the rationale.
 5. Ask focused questions only for decisions that materially change the product or implementation contract.
-6. Produce an implementation-ready brief with explicit behavior, states, constraints, acceptance implications, and known contract impact.
+6. Write observable acceptance criteria for the primary flow and material alternate states. For example, after closing a dialog, where does keyboard focus return? If a remote save times out, what can the user truthfully tell about the result? Specify the experience and any open choice, not an unapproved storage or retry mechanism.
 7. Hand off unresolved technical classification and task sequencing to PM rather than prescribing speculative implementation.
 
 ## Quality Bar
@@ -51,7 +51,7 @@ Return `NEEDS INPUT` when multiple plausible product choices would materially ch
 
 Provide PM with:
 
-- approved behavior and scope boundaries;
+- agreed behavior, scope boundaries, and approval status (mark drafts as drafts);
 - state/interaction matrix;
 - decisions and alternatives rejected;
 - unresolved questions with their planning impact;
