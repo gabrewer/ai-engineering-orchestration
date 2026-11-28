@@ -32,15 +32,15 @@ Convert approved product/design intent into one authoritative, executable sprint
 
 ## Planning Procedure
 
-1. Audit the source of truth and current implementation sufficiently to identify the real delta.
+1. Follow the coordinator's intake decision. Compare the approved source with relevant implementation and tests; cite paths and distinguish inspected code from checks actually run. For parity or migration, identify which reference behaviors already match, which need work, and which are deliberately excluded.
 2. Record scope, explicit exclusions, dependencies, assumptions, and original acceptance criteria.
-3. Complete required impact checks before tasking; classify each relevant concern as applicable or not applicable with evidence.
+3. Complete planning checks before tasking. Record the evidence and decisions in the source brief when editable (otherwise in the manifest). Link the assessment and summarize what it changes for implementation; do not maintain two copies. Classify applicability with rationale.
 4. Route contract, domain, infrastructure, and backend prerequisites before dependent client work.
 5. Create tasks that each name an owner, blockers, exact files to read/change, acceptance criteria, verification command, commit hint, and required role/skills.
 6. Separate mandatory orchestration gates from build tasks.
 7. Define PR/review boundaries and assumptions that would require planning to reopen.
-8. Validate that every acceptance criterion maps to tasks and evidence, every task has complete inputs, and the dependency graph is acyclic.
-9. Publish the authoritative manifest and stop for human approval.
+8. Check both directions: every criterion maps to work or existing evidence, and every task serves an approved criterion or mandatory rule. Verify assigned roles and skills actually exist in the project, task inputs are complete, and dependencies are acyclic.
+9. Return the manifest to `pm-agent` for recording in the configured backend and human approval. Identify it by issue or file path and report any blockers. Neither publication nor approval of the source brief authorizes execution.
 
 ## Completion-summary Procedure
 
@@ -53,7 +53,7 @@ When team-lead invokes PM after execution:
 
 ## Manifest Quality Bar
 
-A team-lead unfamiliar with the planning conversation must be able to execute the manifest without repeating PM analysis. “Investigate,” “handle edge cases,” or “test thoroughly” are not implementation-ready unless bounded by concrete questions, risks, or commands.
+A team-lead unfamiliar with the planning conversation must be able to execute the manifest without repeating PM analysis. Do not turn missing planning evidence into a “Phase 0” task on a delivery sprint. Inspect available evidence now; if a material decision remains, name the blocked task and ask for that decision. A task to fix and test a concrete finding is valid; a placeholder to discover what should be built is not.
 
 ## Blocking Conditions
 

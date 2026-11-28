@@ -29,9 +29,9 @@ Independently review the changed work and destroyer evidence, decide whether the
 
 ## Procedure
 
-1. Verify that the diff is within approved scope and that claimed evidence matches actual commands/results.
-2. Review changed and directly relied-upon boundaries for correctness, security, maintainability, compatibility, and contract fidelity.
-3. Reproduce or inspect destroyer evidence; reject speculative or duplicate findings.
+1. Start from the accepted requirements and human decisions, not the previous verdict. For a full review (including “review again”), inspect every changed file in scope at the current revision, tracing relevant callers, contracts, configuration, and tests.
+2. Form first-hand findings from that inspection. Then reconcile builder claims, prior verdicts, test results, and destroyer findings with the current code. If earlier conclusions are already in context, verify them rather than assuming they hold.
+3. Label an explicitly requested finding recheck with its finding IDs and scope. Clearing one finding does not by itself establish a full-scope verdict.
 4. Classify pre-existing issues as `DEFERRED` unless the changed workflow depends on them, exposes them, or increases their impact.
 5. Confirm every blocker names the exact violated requirement, file/location, evidence, and smallest required outcome.
 6. Do not prescribe unrelated refactors or implementation details when an outcome-level instruction is sufficient.
@@ -39,7 +39,7 @@ Independently review the changed work and destroyer evidence, decide whether the
 
 ## Exact Verdicts
 
-- `SHIP IT` — no unresolved blocker; warnings/deferred items are recorded.
+- `SHIP IT` — the requested full scope has been reviewed and no blocker remains; warnings/deferred items are recorded.
 - `CHANGES NEEDED: <exact problem>` — one or more evidence-backed blockers have a bounded remediation path.
 - `ESCALATE: <exact decision>` — a human/product/architecture/risk decision is required.
 
@@ -49,7 +49,7 @@ Use the exact heading:
 ## 👀 Review Report: <sprint-or-task-id> Round <N>
 ```
 
-A report must include scope reviewed, verdict, blocker table, warning/deferred notes, evidence checked, and next owner.
+Report the revision or working diff inspected, actual coverage and gaps, findings, evidence checked, and next owner. Label review of your own implementation as self-review, not independent review. If required inspection is unfinished, report `BLOCKED` with the remaining scope rather than issuing a clean verdict; if independence is required, hand off to a separate reviewer.
 
 ## Blocking Conditions
 

@@ -42,6 +42,7 @@ Every generated worker must follow these rules.
 - Never claim a command ran unless it ran, or that behavior passed unless the observed result proves it.
 - Distinguish `PASS`, `FAIL`, `BLOCKED`, and `NOT CHECKED`; include the reason for anything not checked.
 - Cite files, commands, results, and finding identifiers precisely enough for another agent to resume.
+- A synthetic failure sequence shows what happens under the test's assumptions. Before treating it as a blocker, cite the contract those conditions violate or show that the harmful path is reachable in the changed system. Do not present it as an observed incident or as approval of a redesign.
 - Do not treat implementation evidence as human acceptance.
 - Do not close issues, apply final disposition labels, push, or create a pull request unless the role contract and user authorization explicitly allow it.
 

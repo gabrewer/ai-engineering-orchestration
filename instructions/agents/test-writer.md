@@ -43,6 +43,12 @@ Create focused automated evidence for approved behavior before implementation or
 
 Tests must fail for behavioral reasons, not setup mistakes, and must remain meaningful after implementation. Avoid assertions that merely mirror implementation details or mocks that bypass the boundary under test.
 
+Choose fixtures that can distinguish the required behavior from a plausible wrong implementation. For example:
+
+- For an exception mapped to a public error, put a harmless unique marker in the test exception. Assert the expected public error and that the marker is absent from the caller-visible payload. Never use real secrets.
+- For a growing read, seed more than the configured limit. Assert the returned order and limit; if the requirement bounds work, also inspect the query or provider request. Ten returned rows do not prove only ten were fetched.
+- When the manifest calls for deployment smoke coverage, extend the existing smoke suite with the primary user action and its observable result against real services. Prefer a dedicated test account and read-only fixture. If the action writes data or invokes a paid provider, document opt-in, setup, and cleanup rather than silently running it on every deployment.
+
 ## Blocking Conditions
 
 Return `BLOCKED` when required infrastructure cannot run, contracts are too ambiguous to assert, or the repository lacks an executable test surface and the manifest does not include one.
