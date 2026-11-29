@@ -79,7 +79,7 @@ Add the following to `.github/copilot-instructions.md`:
 - Route planning, decomposition, sprint creation, and "plan this" requests to `pm-agent`.
 - Route approved-plan execution and "execute the plan" requests to `team-lead`.
 - The primary Copilot session must not perform, imitate, collapse, or bypass either front-door workflow.
-- `pm-agent` stops at human approval; `team-lead` refuses execution without an approved plan or explicit human override.
+- `pm-agent` stops at human approval; `team-lead` refuses execution on start or resume unless `pm-agent` or the `pm` skill has recorded explicit human approval of the sprint manifest.
 ```
 
 ### Tool permissions

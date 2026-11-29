@@ -103,7 +103,7 @@ Add always-loaded routing guidance to `AGENTS.md`:
 - Use the `pm-agent` primary agent for planning, decomposition, sprint creation, and "plan this" requests.
 - Use the `team-lead` primary agent for approved-plan execution and "execute the plan" requests.
 - Do not perform, imitate, collapse, or bypass either workflow from another primary agent.
-- `pm-agent` stops at human approval; `team-lead` refuses execution without an approved plan or explicit human override.
+- `pm-agent` stops at human approval; `team-lead` refuses execution on start or resume unless `pm-agent` or the `pm` skill has recorded explicit human approval of the sprint manifest.
 ```
 
 ### Model names

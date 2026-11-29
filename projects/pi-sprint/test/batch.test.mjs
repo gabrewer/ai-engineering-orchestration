@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { planDigest, runBatch } from '../batch.mjs';
+import { createWorker } from '../worker.mjs';
+import { githubManifest } from '../github.mjs';
+const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore','pipe','pipe'] }).trim();
+const task = (id, paths = [id], dependsOn = []) => ({ id, paths, dependsOn, status: 'pending', assignment: `Write ${id}`, verify: `Read ${id}` });
+async function fixture(t, tasks, change = () => {}) {
+  const repo = await mkdtemp(path.join(tmpdir(), 'sprint-project-'));
+  t.after(async () => {
+    const trees = git(repo, 'worktree', 'list', '--porcelain').split('\n').filter(l => l.startsWith('worktree ')).slice(1);
+    for (const tree of trees) { const checkout = tree.slice(9); git(repo, 'worktree', 'remove', '--force', checkout); await rm(path.join(path.dirname(checkout), 'results.json'), { force: true }); }
+    await rm(repo, { recursive: true, force: true });
+  });
+  git(repo, 'init'); git(repo, 'config', 'user.name', 'Test'); git(repo, 'config', 'user.email', 'test@example.invalid');
+  await writeFile(path.join(repo, 'AGENTS.md'), '**State backend:** filesystem\n');
+  const m = { version: 1, approval: { status: 'approved', recordedBy: 'pm', evidence: 'fixture human approval', planDigest: planDigest(tasks) }, tasks }; change(m);
+  await writeFile(path.join(repo, 'plan.json'), JSON.stringify(m)); git(repo, 'add', '.'); git(repo, 'commit', '-m', 'fixture');
+  return repo;
+}
+const run = (repo, worker, signal = new AbortController().signal) => runBatch(repo, 'plan.json', signal, worker);
+
+test('two child processes overlap in real detached worktrees; dependent waits and parent stays clean', async t => {
+  const repo = await fixture(t, [task('a'), task('b'), task('c', ['c'], ['a','b'])]);
+  const sync = await mkdtemp(path.join(tmpdir(), 'worker-sync-')); t.after(() => rm(sync, { recursive: true, force: true }));
+  // Each process waits for its peer: a serial implementation cannot pass this test.
+  const code = `const fs=require('node:fs'),p=require('node:path'),id=p.basename(process.cwd()),sync=process.argv[1]; process.stdin.resume();fs.writeFileSync(p.join(sync,id),'ready'); const timer=setInterval(()=>{ if(!fs.existsSync(p.join(sync,id==='a'?'b':'a')))return; clearInterval(timer);fs.writeFileSync(id,'ok'); console.log(JSON.stringify({type:'message_end',message:{role:'assistant',stopReason:'stop',content:[{type:'text',text:'fixture checked'}]}})); },20);`;
+  const worker = createWorker({}, () => [process.execPath, ['-e', code, sync]], 15000);
+  const { results, report } = await run(repo, worker);
+  assert.deepEqual(results.map(r => [r.task,r.status,r.changed,r.outsideScope]), [['a','returned',['a'],[]],['b','returned',['b'],[]]]);
+  assert.equal(results[0].base, results[1].base); assert.equal(git(repo, 'status', '--porcelain'), '');
+  assert.deepEqual(JSON.parse(await readFile(report)), results);
+  await assert.rejects(run(repo, worker), /retire previous/);
+});
+
+test('overlapping ownership serializes; unexpected writes fail and are preserved', async t => {
+  const repo = await fixture(t, [task('a',['src']),task('b',['src/main'])]);
+  const { results } = await run(repo, async (_, cwd) => { await writeFile(path.join(cwd,'unexpected'),'keep'); return 'claimed success'; });
+  assert.equal(results.length,1); assert.equal(results[0].status,'failed'); assert.deepEqual(results[0].outsideScope,['unexpected']); assert.equal(await readFile(path.join(results[0].checkout,'unexpected'),'utf8'),'keep');
+});
+for (const [name,change] of [['draft',m => m.approval.status='draft'],['non-PM',m => m.approval.recordedBy='team-lead'],['edited plan',m => m.tasks[0].assignment='different']]) test(`refuses ${name} before creating any checkout`,async t => {
+  const repo = await fixture(t,[task('a')],change); await assert.rejects(run(repo,()=>assert.fail('dispatched')), /approval|approved/);
+  assert.equal(git(repo,'worktree','list').split('\n').length,1);
+});
+for (const state of ['blocked', 'awaiting-acceptance', 'unknown']) test(`no worker starts with executionState ${state}`, async t => {
+  const repo = await fixture(t,[task('a')], m => { m.executionState = state; });
+  await assert.rejects(run(repo, () => assert.fail('dispatched')), /Sprint stopped|unintegrated tasks|Unknown sprint executionState/);
+  assert.equal(git(repo,'worktree','list').split('\n').length, 1);
+});
+
+test('a dependent starts only after its reviewed prerequisite has a reachable integration commit', async t => {
+  const repo = await fixture(t,[task('a'),task('b',['b'],['a'])]);
+  const filename = path.join(repo,'plan.json'); const m = JSON.parse(await readFile(filename));
+  Object.assign(m.tasks[0], { status: 'integrated', commit: 'f'.repeat(40) });
+  const save = async () => { await writeFile(filename,JSON.stringify(m)); git(repo,'add','plan.json'); git(repo,'commit','-m','record progress'); };
+  await save(); let calls = 0;
+  await assert.rejects(run(repo,async () => { calls++; })); assert.equal(calls,0);
+  await writeFile(path.join(repo,'a'),'reviewed work'); git(repo,'add','a'); git(repo,'commit','-m','integrate a');
+  m.tasks[0].commit = git(repo,'rev-parse','HEAD'); await save();
+  const {results} = await run(repo,async () => 'fixture checked'); assert.deepEqual(results.map(r => r.task), ['b']); assert.equal(results[0].status,'returned');
+});
+
+const issueBody = m => `Source brief and human-readable checklist\r\n\r\n\`\`\`pi-sprint\r\n${JSON.stringify(m)}\r\n\`\`\`\r\n`;
+const issueFixture = body => ({number: 42, state: 'open', html_url: 'https://github.com/sample/project/issues/42', user: {login:'maintainer'}, body});
+
+test('GitHub mode dispatches from the issue, without a local plan or provider mutations', async t => {
+  const repo = await fixture(t,[task('a'),task('b'),task('c',['c'],['a','b'])]);
+  const manifest = JSON.parse(await readFile(path.join(repo,'plan.json')));
+  const body = issueBody(manifest);
+  git(repo,'rm','plan.json'); git(repo,'remote','add','origin','git@github.com:sample/project.git');
+  await writeFile(path.join(repo,'AGENTS.md'),'**State backend:** github-issues\n'); git(repo,'add','AGENTS.md'); git(repo,'commit','-m','use issues');
+  const get = async (_,endpoint) => {
+    if (endpoint === 'repos/sample/project/issues/42') return issueFixture(body);
+    assert.equal(endpoint,'repos/sample/project/collaborators/maintainer/permission'); return {permission:'write'};
+  };
+  const runIssue = (request, worker) => runBatch(repo,'#42',new AbortController().signal,worker,request);
+  for (const change of [m => {m.approval.status='draft';}, m => {m.tasks[0].assignment='unapproved';}]) {
+    const m = structuredClone(manifest); change(m);
+    await assert.rejects(runIssue((cwd,ep) => ep.endsWith('/42') ? issueFixture(issueBody(m)) : get(cwd,ep), () => assert.fail('dispatched')), /approval|approved/);
+  }
+  const {results} = await runIssue(get,async () => 'fixture checked');
+  assert.deepEqual(results.map(r => [r.task,r.status]),[['a','returned'],['b','returned']]);
+});
+
+test('GitHub adapter refuses ambiguous, wrong-repo, untrusted and unavailable records', async () => {
+  const origin = 'https://github.com/sample/project.git', base = issueFixture(issueBody({}));
+  const read = (record, permission='write', target='42') => githubManifest('.',target,origin,undefined,async (_,ep) => ep.endsWith('/permission') ? {permission} : record);
+  await assert.rejects(read(base,'read'),/writer/);
+  await assert.rejects(read({...base,state:'closed'}),/open issue/);
+  await assert.rejects(read({...base,pull_request:{}}),/pull request/);
+  await assert.rejects(read({...base,html_url:'https://github.com/example/other/issues/42'}),/origin repository/);
+  for (const body of ['Looks approved',base.body+base.body,'```pi-sprint\n{}']) await assert.rejects(read({...base,body}),/exactly one/);
+  await assert.rejects(read({...base,body:issueBody({}).replace('{}','not JSON')}), SyntaxError);
+  await assert.rejects(read(base,'write','plan.json'),/issue-number/);
+  await assert.rejects(githubManifest('.','42',origin,undefined,async () => {throw Error('gh authentication failed');}),/authentication failed/);
+});
+
+test('cancellation terminates a real child and preserves partial work', async t => {
+  const repo = await fixture(t,[task('a')]); const controller = new AbortController();
+  const worker = createWorker({}, () => [process.execPath,['-e',"require('node:fs').writeFileSync('a','partial');setInterval(()=>{},1000)"]],10000);
+  const {results} = await run(repo, async (task,cwd,signal) => {
+    const poll = setInterval(async () => {try { await readFile(path.join(cwd,'a')); controller.abort(); } catch {}},30);
+    try { return await worker(task,cwd,signal); } finally {clearInterval(poll);}
+  },controller.signal);
+  assert.equal(results[0].status,'cancelled'); assert.deepEqual(results[0].changed,['a']);
+});
