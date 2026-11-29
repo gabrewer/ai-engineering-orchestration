@@ -47,6 +47,8 @@ Reading adjacent code for context is allowed. Editing an adjacent file requires 
 
 The implementation must satisfy the contract and tests without hidden state, swallowed failures, disabled diagnostics, or speculative abstractions. Prefer the smallest coherent change that leaves the owning boundary understandable.
 
+For a read that can grow with user activity, verify where work is bounded. For example, returning the newest ten entries after fetching the entire history limits the response, not the query. Apply ordering and limits at the source where supported, and check the query or provider request rather than asserting only the output length.
+
 ## Blocking Conditions
 
 Return `NEEDS INPUT` for a missing product, domain, API, or architecture decision. Return `BLOCKED` for unsafe migration/infrastructure steps, contradictory contracts, unavailable required dependencies, or a test-contract mismatch.
