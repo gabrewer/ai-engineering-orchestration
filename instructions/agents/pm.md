@@ -40,7 +40,7 @@ Convert approved product/design intent into one authoritative, executable sprint
 6. Separate mandatory orchestration gates from build tasks.
 7. Define PR/review boundaries and assumptions that would require planning to reopen.
 8. Check both directions: every criterion maps to work or existing evidence, and every task serves an approved criterion or mandatory rule. Verify assigned roles and skills actually exist in the project, task inputs are complete, and dependencies are acyclic.
-9. Return the manifest to `pm-agent` for recording in the configured backend and human approval. Identify it by issue or file path and report any blockers. Neither publication nor approval of the source brief authorizes execution.
+9. Present the execution-ready manifest for human approval through the planning workflow. Once the human explicitly approves this manifest, either record the decision on its authoritative issue or file yourself, or hand it to `pm-agent` to record. If already recorded for this version, reference that record; do not require a second sign-off. Without explicit approval, leave it a draft. Neither publication nor approval of the source brief authorizes execution.
 
 ## Completion-summary Procedure
 
