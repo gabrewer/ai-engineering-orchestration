@@ -13,6 +13,10 @@ public static class PiLoopTemplateInstaller
         await WriteIfMissingAsync(Path.Combine(targetRoot.FullName, ".pi", "extensions", "skill-model-router.ts"), SkillModelRouterExtension, overwrite);
         await WritePromptIfMissingAsync(Path.Combine(targetRoot.FullName, ".pi", "prompts", "pr-agent.md"), PrAgentPrompt, overwrite);
         await WriteIfMissingAsync(Path.Combine(targetRoot.FullName, ".agents", "skills", "pr-agent", "SKILL.md"), PrAgentSkill, overwrite);
+        using var retro = typeof(PiLoopTemplateInstaller).Assembly.GetManifestResourceStream("PiLoop.Skills.Retro")
+            ?? throw new InvalidOperationException("Missing embedded retro starter skill.");
+        using var reader = new StreamReader(retro);
+        await WriteIfMissingAsync(Path.Combine(targetRoot.FullName, ".agents", "skills", "retro", "SKILL.md"), await reader.ReadToEndAsync(), overwrite);
         await WritePromptIfMissingAsync(Path.Combine(targetRoot.FullName, ".pi", "prompts", "product-designer.md"), ProductDesignerPrompt, overwrite);
         await WritePromptIfMissingAsync(Path.Combine(targetRoot.FullName, ".pi", "prompts", "pm.md"), PmPrompt, overwrite);
         await WritePromptIfMissingAsync(Path.Combine(targetRoot.FullName, ".pi", "prompts", "test-writer.md"), TestWriterPrompt, overwrite);

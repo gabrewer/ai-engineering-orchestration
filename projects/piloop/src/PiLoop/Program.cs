@@ -64,6 +64,7 @@ initCommand.SetAction(async (result, ct) =>
         var inspector = new TargetProjectInspector(target.Root);
         inspector.WriteSummary(inspector.Inspect());
         AnsiConsole.MarkupLine("[green]  ✓[/]  PiLoop target directories and planning prompts are present.");
+        AnsiConsole.MarkupLine("  During team generation, verify the retro skill names this repo's evidence, owning files, and checks. Preserve existing customizations.");
     }
     catch (Exception ex)
     {

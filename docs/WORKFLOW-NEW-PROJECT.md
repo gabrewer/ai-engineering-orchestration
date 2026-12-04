@@ -41,7 +41,7 @@ Copy the baseline orchestration assets from this repository into the target proj
 - `instructions/TEAM-ORCHESTRATION.md`;
 - `instructions/agents/`;
 - the applicable `instructions/TOOL-*.md` adapter; and
-- the shared skills and supporting templates.
+- the shared skills and supporting templates, including [`.agents/skills/retro/SKILL.md`](../.agents/skills/retro/SKILL.md).
 
 These provide templates and canonical contracts. Preserve shared behavior and tailor project-specific files through the generation process.
 
@@ -156,6 +156,7 @@ tool configuration required by that map. For every resource:
 - preserve the canonical role mission, ownership, boundaries, evidence,
   quality gates, and handoff protocol from
   `instructions/TEAM-ORCHESTRATION.md` and `instructions/agents/`;
+- tailor the initial retro skill's Repository context using the retro section of `instructions/AGENT-GENERATION.md`; mark checks not yet present rather than guessing;
 - keep `pm-agent` as the planning front door and `team-lead` as the execution
   front door;
 - keep `pr-agent` separately invoked for pull-request lifecycle and cumulative review; it must not run automatically from `team-lead`; and
@@ -178,6 +179,7 @@ Validate without modifying application code. Record evidence that:
   approved stack and repository conventions, and preserve the routing and
   authority rules in `instructions/TEAM-ORCHESTRATION.md`;
 - native tool entry points load and delegate to the intended front doors;
+- the initial `retro` skill is discoverable and its human invocation is documented; trace one sample correction to the local owner and verification path without applying it;
 - model assignments and permissions match the approved map and least-privilege
   boundaries; and
 - the generated diff contains only approved orchestration/setup resources.
