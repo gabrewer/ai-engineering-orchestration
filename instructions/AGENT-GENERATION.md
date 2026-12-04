@@ -47,7 +47,7 @@ The generated resources are project configuration. This file and the canonical w
 
 ## Tailor the starter retro before finishing setup
 
-Copying the starter (including via `PiLoop init`) is **scaffolding**, not completion of generation. During first-time generation, add a short **Repository context** section to the target's retro skill or enrich its equivalent in place. Keep the shared retro steps and approval boundary intact. Use the discovery already performed for the team:
+Copying the starter is **scaffolding**, not completion of generation. During first-time generation, add a short **Repository context** section to the target's retro skill or enrich its equivalent in place. Keep the shared retro steps and approval boundary intact. Use the discovery already performed for the team:
 
 - **Evidence:** Point to the repository instruction that selects the state backend and say where to find the authoritative sprint issue or file and its review/test evidence. Reference the setting rather than introducing a second one.
 - **Owners:** Name the actual reviewer checklist, workflow skills, and project guide that own recurring decisions. Use repo-relative paths and link rather than copying their rules.
