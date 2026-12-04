@@ -11,13 +11,13 @@ function host() {
     dispatches.push(plan.batch.map(t=>t.id));
     return {report:'results.json',results:plan.batch.map(t=>({task:t.id,status:'returned',checkout:'/tmp/'+t.id}))};
   }};
-  installSprint({on:(n,f)=>handlers[n]=f,registerCommand:(n,c)=>commands[n]=c.handler,sendUserMessage:m=>queue.push(m),sendMessage(){}}, {
+  const tools = installSprint({on:(n,f)=>handlers[n]=f,registerCommand:(n,c)=>commands[n]=c.handler,sendUserMessage:m=>queue.push(m),sendMessage(){}}, {
     inspect:(...a)=>deps.inspect(...a), retired:(...a)=>deps.retired(...a), dispatch:(...a)=>deps.dispatch(...a),
   });
   const command = async (n,args='') => {await commands[n](args,ctx); await flush();};
   const deliver = async () => { assert.ok(queue.length); return (await handlers.input({source:'extension',text:queue.shift()})).action; };
   const settle = async (tool=true) => {if(tool) handlers.tool_execution_end(); handlers.agent_settled({aborted:false}); await flush();};
-  return {command,deliver,settle,handlers,plan,dispatches,queue,notes,deps};
+  return {command,deliver,settle,handlers,plan,dispatches,queue,notes,deps,tools};
 }
 
 test('progress leads to another coordinator turn, then a dependent batch and final acceptance handoff',async()=>{
@@ -30,6 +30,42 @@ test('progress leads to another coordinator turn, then a dependent batch and fin
   assert.match(h.queue[0],/acceptance checklist/); assert.equal(await h.deliver(),'continue'); h.plan.state='awaiting-acceptance'; await h.settle();
   assert.equal(h.queue.length,0); assert.match(h.notes.at(-1),/awaiting-acceptance/);
 });
+test('explicit /sprint on an ordinary issue delegates without approval ceremony and stops on evidenced handoff', async()=>{
+  const h=host(); Object.assign(h.plan,{mode:'issue',body:'- [ ] Implement CLI',title:'CLI sprint',url:'https://github.com/o/r/issues/42',batch:[]});
+  await assert.rejects(h.tools.workers([]),/active issue sprint/);
+  await h.command('sprint','42'); assert.match(h.queue[0],/Implement CLI/); assert.equal(await h.deliver(),'continue');
+  h.deps.dispatch=async (...args)=>({results:args[5].map(t=>({task:t.id,status:'returned'})),report:'r.json'});
+  const result=await h.tools.workers([{id:'a'}]); assert.equal(result.results[0].task,'a'); await h.settle();
+  assert.match(h.queue[0],/r.json/); await h.deliver(); await h.tools.handoff('awaiting-acceptance','issue comment #4');
+  await h.settle(); assert.equal(h.queue.length,0); assert.match(h.notes.at(-1),/awaiting-acceptance/);
+});
+
+test('issue start and resume text reaches team-lead once, after target revalidation',async()=>{
+  const h=host(),targets=[];
+  Object.assign(h.plan,{mode:'issue',title:'CLI',url:'issue42',body:'Existing scope'});
+  h.deps.inspect=async (_,target)=>{targets.push(target);return h.plan;};
+  await h.command('sprint','#42 Check existing fixtures first.\nKeep the old CLI.');
+  assert.ok(h.queue[0].endsWith('Check existing fixtures first.\nKeep the old CLI.'));
+  assert.equal(await h.deliver(),'continue'); await h.settle(); assert.doesNotMatch(h.queue[0],/old CLI/);
+  await h.handlers.input({source:'interactive',text:'wait'});
+  await h.command('sprint-resume','Use the local smoke suite instead.');
+  assert.equal(await h.deliver(),'handled'); assert.ok(h.queue[0].endsWith('Use the local smoke suite instead.'));
+  assert.equal(await h.deliver(),'continue'); assert.ok(targets.every(t=>t==='#42'));
+});
+test('structured --once gives team-lead the note before dispatch and preserves paths with spaces',async()=>{
+  for(const args of ['"docs/my sprint.json" Check fixtures.', 'docs/my sprint.json -- Check fixtures.']) {
+    const h=host(); h.deps.inspect=async(_,t)=>{assert.equal(t,'docs/my sprint.json');return h.plan;};
+    await h.command('sprint','--once '+args);
+    assert.equal(h.dispatches.length,0); assert.ok(h.queue[0].endsWith('Check fixtures.'));
+    await h.deliver(); await h.settle(false); assert.deepEqual(h.dispatches,[['a']]); assert.equal(h.queue.length,0);
+  }
+});
+test('structured steering can pause before any workers launch',async()=>{
+  const h=host(); await h.command('sprint','docs/sprint.json Wait for the fixture.');
+  await h.deliver(); await h.tools.handoff('blocked','fixture unavailable'); await h.settle();
+  assert.equal(h.dispatches.length,0); assert.equal(h.queue.length,0);
+});
+
 test('human interruption invalidates queued turn even after explicit resume',async()=>{
   const h=host(); await h.command('sprint','42'); await h.handlers.input({source:'interactive',text:'question'});
   await h.command('sprint-resume'); assert.equal(await h.deliver(),'handled'); assert.equal(await h.deliver(),'continue');

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
@@ -28,7 +29,15 @@ export async function githubManifest(repo, target, origin, signal, request = get
   if (!['admin', 'maintain', 'write'].includes(access.permission)) throw Error('Sprint issue must be authored by a repository writer.');
   const body = typeof issue.body === 'string' ? issue.body.replaceAll('\r\n', '\n') : '';
   const starts = [...body.matchAll(/^```pi-sprint[ \t]*$/gm)];
+  if (!starts.length) {
+    if (!body.trim()) throw Error('Sprint issue has no execution brief. Return missing scope to PM.');
+    const labels = (issue.labels ?? []).map(l => l.name);
+    const state = labels.includes('sprint-blocked') ? 'blocked' : labels.includes('sprint-awaiting-uat') ? 'awaiting-acceptance' : 'running';
+    return { issueBrief: { body, url: issue.html_url, title: issue.title ?? '', state,
+      digest: createHash('sha256').update(JSON.stringify([issue.html_url, issue.title, body])).digest('hex') } };
+  }
   const block = /^```pi-sprint[ \t]*\n([\s\S]*?)^```[ \t]*$/m.exec(body);
   if (starts.length !== 1 || !block) throw Error('Expected exactly one fenced pi-sprint JSON manifest in the issue body.');
-  return JSON.parse(block[1]);
+  const manifest = JSON.parse(block[1]);
+  return { manifest };
 }
