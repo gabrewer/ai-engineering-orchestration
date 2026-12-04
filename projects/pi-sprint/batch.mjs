@@ -24,12 +24,14 @@ async function readPlan(repo, manifest, base, signal, request) {
       if (!literal(manifest)) throw Error('Use a repository-relative manifest path.');
       m = JSON.parse(await git(repo, 'show', `${base}:${manifest}`)); break;
     case 'github-issues':
-      m = await githubManifest(repo, manifest, await git(repo, 'remote', 'get-url', 'origin'), signal, request); break;
+      { const record = await githubManifest(repo, manifest, await git(repo, 'remote', 'get-url', 'origin'), signal, request);
+        if (record.issueBrief) return { ...record.issueBrief, mode: 'issue', batch: [], integrated: [] };
+        m = record.manifest; break; }
     default: throw Error('Unsupported state backend in AGENTS.md.');
   }
-  if (m.version !== 1 || m.approval?.status !== 'approved' || !['pm', 'pm-agent'].includes(m.approval.recordedBy) || !m.approval.evidence?.trim()) throw Error('No verified PM approval record. Return the manifest to PM.');
+  if (m.version !== 1) throw Error('Unsupported task manifest version.');
   if (!Array.isArray(m.tasks) || !m.tasks.length) throw Error('Expected an ordered list of approved tasks.');
-  if (m.approval.planDigest !== planDigest(m.tasks)) throw Error('Assignments differ from the approved plan. Return to PM.');
+  const digest = planDigest(m.tasks); // Pinned by the explicit /sprint invocation, not by an approval field.
   const seen = new Set(), integrated = new Set(), batch = [];
   for (const t of m.tasks) {
     if (typeof t.id !== 'string' || !id.test(t.id) || seen.has(t.id.toLowerCase()) || !Array.isArray(t.dependsOn) || !t.dependsOn.every(d => seen.has(d)) || t.id !== t.id.toLowerCase()) throw Error('Use unique lowercase task IDs and list dependencies before dependents.');
@@ -45,7 +47,7 @@ async function readPlan(repo, manifest, base, signal, request) {
   const state = m.executionState ?? 'running';
   if (!['running', 'blocked', 'awaiting-acceptance'].includes(state)) throw Error('Unknown sprint executionState.');
   if (state === 'awaiting-acceptance' && integrated.size !== m.tasks.length) throw Error('Acceptance handoff has unintegrated tasks.');
-  return { batch, state, digest: m.approval.planDigest, integrated: [...integrated] };
+  return { batch, state, digest, integrated: [...integrated] };
 }
 
 export async function inspectSprint(cwd, manifest, signal, request) {
@@ -64,11 +66,19 @@ export async function checkRetirement(cwd, results) {
   return true;
 }
 
-export async function runBatch(cwd, manifest, signal, worker, request, expectedDigest) {
+export async function runBatch(cwd, manifest, signal, worker, request, expectedDigest, assignments, update) {
   const repo = await realpath((await git(cwd, 'rev-parse', '--show-toplevel')).trim());
   if ((await git(repo, 'status', '--porcelain')).length) throw Error('Parent must be clean; workers start at committed HEAD.');
   const base = (await git(repo, 'rev-parse', 'HEAD')).trim();
-  const { batch: tasks, state, digest } = await readPlan(repo, manifest, base, signal, request);
+  const { batch, state, digest, mode } = await readPlan(repo, manifest, base, signal, request);
+  const tasks = assignments ?? batch;
+  if (assignments) {
+    if (mode !== 'issue' || !expectedDigest || !Array.isArray(tasks) || !tasks.length || tasks.length > 2) throw Error('Expected one or two issue assignments.');
+    for (const [i,t] of tasks.entries()) {
+      if (typeof t.id !== 'string' || !id.test(t.id) || !t.assignment?.trim() || !t.verify?.trim() || !t.paths?.length || !t.paths.every(literal)) throw Error('Assignment needs a safe task ID, owned paths, concrete work and verification.');
+      if (tasks.slice(0,i).some(a => a.id.toLowerCase() === t.id.toLowerCase() || a.paths.some(p => t.paths.some(q => collides(p,q))))) throw Error('Duplicate IDs or overlapping worker ownership.');
+    }
+  }
   if (state !== 'running' || (expectedDigest && digest !== expectedDigest)) throw Error('Sprint stopped or approved plan changed; not dispatching.');
   if (!tasks.length) throw Error('No ready tasks. Nothing dispatched.');
   signal.throwIfAborted();
@@ -83,19 +93,25 @@ export async function runBatch(cwd, manifest, signal, worker, request, expectedD
     if ((await git(repo, 'rev-parse', 'HEAD')).trim() !== base || (await git(repo, 'status', '--porcelain')).length) throw Error('Parent changed during preflight; dispatch cancelled.');
     signal.throwIfAborted();
     const dir = await mkdtemp(path.join(root, 'batch-'));
+    update?.({type:'batch'});
+    for(const t of tasks) update?.({type:'worker',id:t.id,status:'queued',activity:t.assignment});
     const results = await Promise.all(tasks.map(async task => {
+      const progress=(status,activity,result)=>update?.({type:'worker',id:task.id,status,activity,result});
       const checkout = path.join(dir, task.id);
       const r = { task: task.id, base, checkout, status: 'failed', verificationRequested: task.verify, report: '', changed: [], outsideScope: [] };
       try {
         signal.throwIfAborted();
+        progress('preparing','Creating isolated checkout');
         await git(repo, 'worktree', 'add', '--detach', checkout, base);
-        try { r.report = await worker(task, checkout, signal); r.status = 'returned'; }
+        progress('running',task.assignment);
+        try { r.report = await worker(task, checkout, signal, tool=>progress('running',`Running ${tool}`)); r.status = 'returned'; }
         catch (e) { r.report = e.message; r.status = signal.aborted ? 'cancelled' : 'failed'; }
         const files = (await git(checkout, 'diff', '--name-only', '--no-renames', '-z', base)) + (await git(checkout, 'ls-files', '--others', '--exclude-standard', '-z'));
         r.changed = [...new Set(files.split('\0').filter(Boolean))];
         r.outsideScope = r.changed.filter(p => !task.paths.some(s => contains(s, p)));
         if (r.outsideScope.length || (await git(checkout, 'rev-parse', 'HEAD')).trim() !== base) { r.status = 'failed'; r.report += '\nOwnership or no-commit rule violated.'; }
       } catch (e) { r.status = signal.aborted ? 'cancelled' : 'failed'; r.report += '\n' + e.message; }
+      progress(r.status,r.status==='returned'?'Report returned; awaiting parent review':r.report,r);
       return r;
     }));
     const report = path.join(dir, 'results.json');

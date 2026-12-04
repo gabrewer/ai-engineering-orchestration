@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { planDigest, runBatch } from '../batch.mjs';
+import { inspectSprint, planDigest, runBatch } from '../batch.mjs';
 import { createWorker } from '../worker.mjs';
 import { githubManifest } from '../github.mjs';
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore','pipe','pipe'] }).trim();
@@ -42,9 +42,9 @@ test('overlapping ownership serializes; unexpected writes fail and are preserved
   const { results } = await run(repo, async (_, cwd) => { await writeFile(path.join(cwd,'unexpected'),'keep'); return 'claimed success'; });
   assert.equal(results.length,1); assert.equal(results[0].status,'failed'); assert.deepEqual(results[0].outsideScope,['unexpected']); assert.equal(await readFile(path.join(results[0].checkout,'unexpected'),'utf8'),'keep');
 });
-for (const [name,change] of [['draft',m => m.approval.status='draft'],['non-PM',m => m.approval.recordedBy='team-lead'],['edited plan',m => m.tasks[0].assignment='different']]) test(`refuses ${name} before creating any checkout`,async t => {
-  const repo = await fixture(t,[task('a')],change); await assert.rejects(run(repo,()=>assert.fail('dispatched')), /approval|approved/);
-  assert.equal(git(repo,'worktree','list').split('\n').length,1);
+test('local task list needs no stored approval metadata', async t => {
+  const repo = await fixture(t,[task('a')],m => delete m.approval);
+  assert.equal((await run(repo,async ()=>'checked')).results[0].status,'returned');
 });
 for (const state of ['blocked', 'awaiting-acceptance', 'unknown']) test(`no worker starts with executionState ${state}`, async t => {
   const repo = await fixture(t,[task('a')], m => { m.executionState = state; });
@@ -78,12 +78,22 @@ test('GitHub mode dispatches from the issue, without a local plan or provider mu
     assert.equal(endpoint,'repos/sample/project/collaborators/maintainer/permission'); return {permission:'write'};
   };
   const runIssue = (request, worker) => runBatch(repo,'#42',new AbortController().signal,worker,request);
-  for (const change of [m => {m.approval.status='draft';}, m => {m.tasks[0].assignment='unapproved';}]) {
-    const m = structuredClone(manifest); change(m);
-    await assert.rejects(runIssue((cwd,ep) => ep.endsWith('/42') ? issueFixture(issueBody(m)) : get(cwd,ep), () => assert.fail('dispatched')), /approval|approved/);
-  }
+  const plain = (cwd,ep) => ep.endsWith('/42') ? issueFixture('- [ ] Update a and b independently; verify with unit tests.') : get(cwd,ep);
+  const p = await inspectSprint(repo,'42',undefined,plain);
+  assert.equal(p.mode,'issue');
+  await assert.rejects(runBatch(repo,'42',new AbortController().signal,()=>assert.fail(),plain,'old digest',[task('a')]),/changed/);
+  await assert.rejects(runBatch(repo,'42',new AbortController().signal,()=>assert.fail(),plain,p.digest,[task('a',['src']),task('b',['src/b'])]),/overlapping/);
   const {results} = await runIssue(get,async () => 'fixture checked');
   assert.deepEqual(results.map(r => [r.task,r.status]),[['a','returned'],['b','returned']]);
+});
+
+test('plain issue dispatches two real worker checkouts without any manifest', async t => {
+  const repo = await fixture(t,[task('a')]); git(repo,'rm','plan.json'); git(repo,'remote','add','origin','https://github.com/sample/project.git');
+  await writeFile(path.join(repo,'AGENTS.md'),'**State backend:** github-issues\n'); git(repo,'add','.'); git(repo,'commit','-m','plain issue');
+  const get=async (_,ep)=>ep.endsWith('/42')?issueFixture('- [ ] Write a\n- [ ] Write b'):{permission:'write'};
+  const p=await inspectSprint(repo,'42',undefined,get);
+  const r=await runBatch(repo,'42',new AbortController().signal,async(t,cwd)=>{await writeFile(path.join(cwd,t.id),'ok');return 'ok';},get,p.digest,[task('a'),task('b')]);
+  assert.deepEqual(r.results.map(t=>[t.status,t.changed]),[['returned',['a']],['returned',['b']]]);
 });
 
 test('GitHub adapter refuses ambiguous, wrong-repo, untrusted and unavailable records', async () => {
@@ -93,7 +103,7 @@ test('GitHub adapter refuses ambiguous, wrong-repo, untrusted and unavailable re
   await assert.rejects(read({...base,state:'closed'}),/open issue/);
   await assert.rejects(read({...base,pull_request:{}}),/pull request/);
   await assert.rejects(read({...base,html_url:'https://github.com/example/other/issues/42'}),/origin repository/);
-  for (const body of ['Looks approved',base.body+base.body,'```pi-sprint\n{}']) await assert.rejects(read({...base,body}),/exactly one/);
+  for (const body of [base.body+base.body,'```pi-sprint\n{}']) await assert.rejects(read({...base,body}),/exactly one/);
   await assert.rejects(read({...base,body:issueBody({}).replace('{}','not JSON')}), SyntaxError);
   await assert.rejects(read(base,'write','plan.json'),/issue-number/);
   await assert.rejects(githubManifest('.','42',origin,undefined,async () => {throw Error('gh authentication failed');}),/authentication failed/);

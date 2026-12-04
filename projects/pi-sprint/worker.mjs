@@ -11,7 +11,7 @@ export function piInvocation(args) {
 }
 
 export function createWorker(model, invocation = piInvocation, timeoutMs = 600000) {
-  return async (task, cwd, signal) => {
+  return async (task, cwd, signal, onTool) => {
     signal.throwIfAborted();
     const args = ['--mode', 'json', '--print', '--no-session', '--no-mcp', '--no-extensions', '--no-prompt-templates', '--no-skills', '--provider', model.provider, '--model', model.id];
     const [command, argv] = invocation(args);
@@ -33,6 +33,7 @@ export function createWorker(model, invocation = piInvocation, timeoutMs = 60000
       lines.on('line', line => {
         try {
           const e = JSON.parse(line);
+          if (e.type === 'tool_execution_start') onTool?.(e.toolName);
           if (e.type !== 'message_end' || e.message?.role !== 'assistant') return;
           reason = e.message.stopReason;
           report = e.message.content.filter(p => p.type === 'text').map(p => p.text).join('\n').slice(-16000);

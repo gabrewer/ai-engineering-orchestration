@@ -1,63 +1,59 @@
-# Pi sprint workers: parallel batches with continuation
+# Pi sprint workers
 
-`/sprint 42` (GitHub Issues) or `/sprint docs/sprints/example.json` (filesystem) launches at most two ready builder tasks concurrently from one clean, committed Git baseline. Each gets a detached worktree and its own Pi process using the current session's provider/model. By default the parent team-lead continues after progress reports to review and integrate work, then the extension dispatches the next ready batch. `/sprint --once <target>` preserves manual single-batch behavior. Neither mode approves plans. Neither mode needs a model map, shared runtime, or panel. Filesystem mode works without GitHub.
+**Running `/sprint <target>` is the human approval to execute that sprint as written.** It is not permission to plan new work, push, open a PR or accept the result. No second confirmation, PM approval comment, digest command or approval label is needed.
 
-## Try it in another repository
+## Install in an existing project
 
-From a **trusted** target repository with Git, Node 22+ and Pi (tested with 1.7.0), start Pi with `pi -e /absolute/path/to/projects/pi-sprint/extension.ts`, or install the local package with `pi install /absolute/path/to/projects/pi-sprint -l` and reload. Do not load alongside another extension that registers `/sprint`. Workers may incur inference costs; use a provider available to a fresh Pi CLI process, not a provider registered only by a session extension.
+Copy this directory (including `package.json` and the sibling modules) to `.pi/extensions/pi-sprint/` in a trusted repository and `/reload`. Alternatively, run `pi install /absolute/path/to/projects/pi-sprint -l`. Don't load another extension registering the same commands or tools. Use Git, Node 22+ and Pi (tested with 1.7.0) with a provider/model available to a fresh Pi CLI process. Worker runs can incur inference costs.
 
-Set exactly one backend marker on its own line in the repository-root `AGENTS.md`:
+Set exactly one backend marker on its own line in the root `AGENTS.md`:
 
-| Backend | Command | Authoritative record |
+| Backend | Command | Input |
 |---|---|---|
-| `**State backend:** filesystem` | `/sprint docs/sprints/example.json` | A committed JSON file in this checkout |
-| `**State backend:** github-issues` | `/sprint 42` or `/sprint #42` | The body of open issue #42 in this checkout's `github.com` origin, containing exactly one fenced `pi-sprint` block with the same JSON |
+| `**State backend:** github-issues` | `/sprint 42` or `/sprint #42` | An open sprint issue in this checkout's `github.com` origin |
+| `**State backend:** filesystem` | `/sprint docs/sprints/example.json` | A committed task list in this checkout |
 
-GitHub mode needs an authenticated `gh` CLI with access to read the issue and collaborator permission. The issue must have been opened by a user or bot with current repository write access; for an external bug report, PM should link it from a writer-authored sprint issue instead. Labels, comments and checkboxes are not substitutes for the PM manifest. Use this only with repositories whose writers you trust to supply local worker assignments. The adapter reads the current issue for each dispatch and never edits, labels, comments on, or closes it. No duplicate local sprint file is needed.
+## GitHub: use the issue you already have
 
-Example GitHub issue body layout (replace the placeholder with the full JSON):
+Leave the title, checklist, linked tasks, acceptance criteria and project-specific conventions as they are. The adapter uses authenticated `gh` to read the issue and verify its author currently has repository write access. No particular headings, fenced block, local copy or labels are required. Team-lead follows repository instructions, uses `sprint_workers` for ready tasks with disjoint ownership and performs sequential work where parallelism doesn't fit. Missing product decisions go back to PM, not into a new planning phase. `--once` limits execution to one batch or one sequential coordinator turn.
 
-````markdown
-## Execution checklist
-Source brief: …
+Team-lead records progress and verified integration SHAs in issue **comments**. A change to the title or body pauses continuation until an explicit new `/sprint` invocation approves the revised brief. Existing `sprint-blocked` or `sprint-awaiting-uat` labels are respected on ordinary issues but need not be created. On a blocker or after recording the acceptance checklist, team-lead calls `sprint_handoff` with the outcome and evidence; no issue mutation is performed by that tool. Inspect existing progress before restarting a previously executed issue.
 
-```pi-sprint
-{ ... }
-```
-````
+## Filesystem (and optional legacy structured GitHub issues)
 
-PM owns planning; the extension never edits the manifest. Example **draft**, not authorization to run:
+A clean, committed local task list can look like this:
 
 ```json
 {
   "version": 1,
-  "approval": { "status": "draft" },
   "tasks": [
-    { "id": "cli", "assignment": "Add the approved --version behavior", "paths": ["src/cli", "test/cli"], "dependsOn": [], "verify": "npm run test:cli", "status": "pending" },
-    { "id": "guide", "assignment": "Document --version in the command reference", "paths": ["docs/cli.md"], "dependsOn": [], "verify": "npm run lint:docs", "status": "pending" },
-    { "id": "smoke", "assignment": "Extend the installed CLI smoke case", "paths": ["test/smoke"], "dependsOn": ["cli", "guide"], "verify": "npm run test:smoke", "status": "pending" }
+    {"id":"cli", "assignment":"Implement the specified --version output", "paths":["src/cli"], "dependsOn":[], "verify":"npm run test:cli", "status":"pending"},
+    {"id":"guide", "assignment":"Document --version in the command reference", "paths":["docs/cli.md"], "dependsOn":[], "verify":"npm run lint:docs", "status":"pending"}
   ]
 }
 ```
 
-1. PM completes planning first, names literal repo-relative owned files/directories and lists prerequisites before dependents. After the human approves these exact tasks, `pm` or `pm-agent` records `approval` with `status: "approved"`, `recordedBy: "pm"` or `"pm-agent"`, `evidence` pointing to the actual human decision, and `planDigest` from `node /absolute/path/to/projects/pi-sprint/digest.mjs docs/sprints/example.json`. For GitHub mode the digest helper can use a temporary JSON copy outside the checkout. Save the approved block in the authoritative issue body; for filesystem mode commit the record before dispatch. The digest binds approval to the ordered task definitions, not progress. It detects accidental plan edits; it does **not** authenticate the human or protect against someone forging a trusted repository record.
-2. Check disk headroom for two checkouts and their test outputs. In Pi, invoke the command for the configured backend. The dispatcher visits pending tasks in approved order, skips unmet dependencies, and takes at most two with disjoint ownership (including directory/child overlap). There are no parallel groups to plan. The example dispatches `cli` and `guide` only.
-3. `/sprint-stop`, ordinary human input during the batch, or session shutdown cancels outstanding workers. Workers also have a ten-minute timeout. Inspect the printed worktree paths and `results.json` even after cancellation. `returned` means a child produced a report, **not** that it passed review. Results include the base SHA, actual changed and out-of-scope paths, requested verification, and the worker's own account of checks run. Out-of-scope edits or a changed worker HEAD fail the result.
-4. Team-lead inspects the changes and runs the project's normal review and commit gates. After verifying integration on the parent, set the task's `status` to `integrated` with its full integration `commit` SHA; save that update in the issue block or commit the local file, respectively. The next dispatch verifies that SHA is an ancestor of its baseline. The parent is responsible for verifying the commit actually contains the reviewed change. A worker report alone never unblocks a dependency.
-5. Reconcile and retire the exact checkout before dispatching again ([lifecycle rules](../../instructions/TEAM-ORCHESTRATION.md#when-workers-use-git-worktrees)). The dispatcher does not merge or delete worktrees for team-lead. It rechecks the approval digest, integrated SHAs and retirement before a new batch. Do not manually start replacement workers.
+List dependencies before dependents. After gates and integration, team-lead records `status: integrated` plus the full `commit` SHA on the task; the dispatcher verifies it is reachable from the new baseline. A worker report alone does not unblock a dependency. Commit filesystem updates. Set top-level `executionState` to `blocked` or `awaiting-acceptance` to stop. GitHub issues already using an explicit fenced `pi-sprint` JSON block retain this scheduler. Legacy approval fields are unnecessary; the extension fingerprints the selected task definitions when started and rejects changes during continuation.
 
-## Continuing and stopping
+## Pass direction to team-lead
 
-A worker return is a handoff, not completion. The parent receives a tagged execution turn with the results path. If it only reports progress, the extension requests the next action after Pi settles; it never infers completion from prose. In the authoritative manifest, optional top-level `executionState` defaults to `running`. Team-lead records `blocked` and the reason when human input is required, or `awaiting-acceptance` after integration, final gates and the acceptance checklist. These stop automatic work; neither means human acceptance. Commit filesystem updates so the adapter can see them. On GitHub the adapter remains read-only; team-lead records progress in the issue.
+```text
+/sprint 42 Use the existing CLI tests before adding fixtures.
+/sprint --once "docs/sprints/CLI fixes.json" Check the Windows case first.
+/sprint-resume The fixture is available now; rerun the failed check.
+```
 
-Use `/sprint-stop` to interrupt; `/sprint-resume` rechecks the same target and plan in the same session. Human messages, aborted turns, backend errors and failed workers do not cause silent retries. Resolve a durable blocker before resuming. Resume reconciles retained results instead of redispatching them. A changed approved plan requires a fresh explicit start. A session change forgets the loop; reconcile any retained work before restarting. Two consecutive tool-free turns or 20 coordinator turns per handoff pause the loop to bound inference costs.
+Text after the target is sent to the next team-lead turn, before a new worker batch. On resume, the entire message is direction for the remembered target. It does not modify the sprint, change dependencies, or skip approval and readiness checks. Use quotes around ambiguous paths or separate the target and message with ` -- `.
 
-## Boundaries and recovery
+## Live sprint view
 
-- Worktrees isolate working files, **not permissions**. Workers inherit the local user's shell access. Run only trusted tasks and repositories; scope detection reports violations after execution. Shared services, deployments and external writes are not worker assignments. MCP, other extensions, prompt templates and discovered skills are disabled in worker processes.
-- A per-parent temporary lock prevents concurrent batches. Previous registered worker checkouts block a new batch, including failed/cancelled ones. After a crash, inspect `git worktree list`, child processes, and the reported temporary directory. Reconcile/preserve partial work first. Remove a stale `active` lock directory only after confirming its owner has stopped. Never delete the batch directory as a cleanup shortcut. Reports in the system temp directory are diagnostics, not the sprint ledger.
-- There is no distributed lock across GitHub users or machines. Coordinate one executing parent per sprint. Continuation does not certify release readiness.
+The live panel shows the sprint target, execution phase, worker IDs, model, elapsed time and current tool activity. `/sprint-view details` toggles checkout paths and worker reports. Use `/sprint-view plain` for terminals without Powerline glyphs, `powerline` to switch back, `hide` or `show` for visibility, and `clear` to discard the display. These controls never pause, resume or dispatch work. RPC clients receive plain text; worker reports are activity, not gate verdicts.
 
-## Verify without inference
+## Operation and recovery
 
-From this package run `npm test`. The tests use disposable Git repositories and fixture processes. The parallelism test requires both processes to be alive together, not merely two successful results.
+- Each batch starts from a clean, committed Git baseline. Check disk headroom for two detached worktrees. Workers inherit local permissions: worktrees are not a sandbox. Use trusted repos and tasks. Shared services, migrations and deployments are not worker assignments.
+- Results identify the base, checkout, requested verification, report and actual changed/out-of-scope paths. `returned` is not a passing gate. Review changes, verify their integration and retire each exact checkout using the [worktree lifecycle](../../instructions/TEAM-ORCHESTRATION.md#when-workers-use-git-worktrees). Never delete unresolved changes.
+- Default execution continues past progress reports. `/sprint --once <target>` requests one batch. `/sprint-stop` pauses; `/sprint-resume` rechecks the same target in the same session. Human input interrupts automatic work. Timeouts, failures and cancellation preserve partial work rather than retrying it. Repeated tool-free turns and bounded handoff turns limit inference costs.
+- A local lock and retained checkout check prevent additional batches accumulating for one parent. After a crash inspect processes, `git worktree list`, reports and partial work before removing any stale lock. There is no distributed lock across operators or machines.
+
+Run `npm test` from this directory for offline fixture tests with real Git worktrees. No inference or GitHub writes are required.
