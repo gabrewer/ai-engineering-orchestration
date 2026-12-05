@@ -4,7 +4,7 @@
 
 ## Install in an existing project
 
-Copy this directory (including `package.json` and the sibling modules) to `.pi/extensions/pi-sprint/` in a trusted repository and `/reload`. Alternatively, run `pi install /absolute/path/to/projects/pi-sprint -l`. Don't load another extension registering the same commands or tools. Use Git, Node 22+ and Pi (tested with 1.7.0) with a provider/model available to a fresh Pi CLI process. Worker runs can incur inference costs.
+Copy this directory (including `package.json` and the sibling modules) to `.pi/extensions/pi-sprint/` in a trusted repository and `/reload`. Alternatively, run `pi install /absolute/path/to/projects/pi-sprint -l`. Don't load another extension registering the same commands or tools. Use Git, Node 22.13+ and Pi with a provider/model available to a fresh Pi CLI process. Worker runs can incur inference costs.
 
 Set exactly one backend marker on its own line in the root `AGENTS.md`:
 
@@ -27,11 +27,13 @@ A clean, committed local task list can look like this:
 {
   "version": 1,
   "tasks": [
-    {"id":"cli", "assignment":"Implement the specified --version output", "paths":["src/cli"], "dependsOn":[], "verify":"npm run test:cli", "status":"pending"},
-    {"id":"guide", "assignment":"Document --version in the command reference", "paths":["docs/cli.md"], "dependsOn":[], "verify":"npm run lint:docs", "status":"pending"}
+    {"id":"cli", "role":"backend-builder", "evidence":["tests/version.test.js"], "assignment":"Implement the specified --version output", "paths":["src/cli"], "dependsOn":[], "verify":"npm run test:cli", "status":"pending"},
+    {"id":"guide", "role":"docs-writer", "evidence":[], "assignment":"Document --version in the command reference", "paths":["docs/cli.md"], "dependsOn":[], "verify":"npm run lint:docs", "status":"pending"}
   ]
 }
 ```
+
+For both backends, each worker needs a role naming exactly one committed `.pi/skills/<role>/SKILL.md` or `.agents/skills/<role>/SKILL.md`, plus an explicit `evidence` list of committed file paths ([] only when no files are required). Use actual project role names. Team-lead supplies these in the tool call for ordinary issues; the issue needs no new fields. Include relevant issue comments or other non-file evidence in the assignment with their source. Older structured tasks need role and evidence before dispatch. The dispatcher checks the whole batch before starting any worker, then passes the selected contract text and evidence references without enabling unrelated skills. File presence does not prove the evidence is adequate; the worker must read it and report a blocker if it cannot proceed.
 
 List dependencies before dependents. After gates and integration, team-lead records `status: integrated` plus the full `commit` SHA on the task; the dispatcher verifies it is reachable from the new baseline. A worker report alone does not unblock a dependency. Commit filesystem updates. Set top-level `executionState` to `blocked` or `awaiting-acceptance` to stop. GitHub issues already using an explicit fenced `pi-sprint` JSON block retain this scheduler. Legacy approval fields are unnecessary; the extension fingerprints the selected task definitions when started and rejects changes during continuation.
 
@@ -56,4 +58,4 @@ The live panel shows the sprint target, execution phase, worker IDs, model, elap
 - Default execution continues past progress reports. `/sprint --once <target>` requests one batch. `/sprint-stop` pauses; `/sprint-resume` rechecks the same target in the same session. Human input interrupts automatic work. Timeouts, failures and cancellation preserve partial work rather than retrying it. Repeated tool-free turns and bounded handoff turns limit inference costs.
 - A local lock and retained checkout check prevent additional batches accumulating for one parent. After a crash inspect processes, `git worktree list`, reports and partial work before removing any stale lock. There is no distributed lock across operators or machines.
 
-Run `npm test` from this directory for offline fixture tests with real Git worktrees. No inference or GitHub writes are required.
+For development, run `npm ci` and `npm run typecheck` in this directory. Pi loads the TypeScript sources directly; no build is needed. Run `npm test` from this directory for offline fixture tests with real Git worktrees. No inference or GitHub writes are required.
