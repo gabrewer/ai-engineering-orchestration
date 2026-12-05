@@ -23,6 +23,24 @@ function host() {
   return {command,deliver,settle,handlers,plan,dispatches,queue,notes,deps,tools};
 }
 
+test('a worker refuses start and resume before even inspecting a target', async () => {
+  const previous = process.env.PI_SPRINT_WORKER;
+  process.env.PI_SPRINT_WORKER = '1';
+  let h: ReturnType<typeof host>;
+  try { h = host(); } finally {
+    if (previous === undefined) delete process.env.PI_SPRINT_WORKER;
+    else process.env.PI_SPRINT_WORKER = previous;
+  }
+  let inspections = 0;
+  h.deps.inspect = async () => { inspections++; return h.plan; };
+  await h.command('sprint','42');
+  await h.command('sprint-resume');
+  assert.deepEqual(h.notes, Array(2).fill('Sprint workers cannot start or resume a sprint. Return control to team-lead.'));
+  assert.equal(inspections,0);
+  assert.deepEqual(h.dispatches,[]);
+  assert.deepEqual(h.queue,[]);
+});
+
 test('progress leads to another coordinator turn, then a dependent batch and final acceptance handoff',async()=>{
   const h=host(); await h.command('sprint','42'); assert.deepEqual(h.dispatches,[['a']]);
   assert.equal(await h.deliver(),'continue'); await h.settle(false); // progress report alone

@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import type { ExtensionAPI, ExtensionCommandContext } from '@earendil-works/pi-coding-agent';
 import type { Run, ControllerDeps, SprintEvent, WorkerAssignment } from './types.ts';
+import { sprintWorkerEnv } from './worker-context.ts';
+
 // Keep the target separate from human text (never send the note to a shell or backend).
 function startArgs(args: string) {
   const input = args.trim();
@@ -14,6 +16,7 @@ function startArgs(args: string) {
 
 // Host-neutral controller. Only a tagged turn sent by this controller can advance it.
 export function installSprint(pi: ExtensionAPI, { inspect, dispatch, retired, observe }: ControllerDeps) {
+  const insideWorker = process.env[sprintWorkerEnv] === '1';
   let active: Run | undefined, remembered: Run | undefined, pending: Promise<void> | undefined;
   const prefix = '[pi-sprint-turn:';
   const live = (s: Run) => active === s && !s.controller.signal.aborted;
@@ -82,6 +85,7 @@ export function installSprint(pi: ExtensionAPI, { inspect, dispatch, retired, ob
     queue(s,`Act as execution-only team-lead for the approved sprint ${JSON.stringify(s.target)}. Follow the repository team-lead instructions (including .pi/prompts/team-lead.md if present). Do not replan, approve, push, open PRs, or dispatch workers yourself.\n${s.last ? `Inspect the worker report at ${JSON.stringify(s.last.report)}. Review the changes and perform required gates, integrate only accepted work, record the verified integration SHAs in the sprint manifest, and safely retire those exact checkouts after preservation checks.` : 'All tasks are integrated. Finish required sprint-level tests, reports and acceptance checklist before recording executionState: awaiting-acceptance.'}\nExecute the next required action with tools, rather than ending with a progress summary. If a decision, failed gate or unavailable prerequisite prevents safe execution, record executionState: blocked with the reason in the authoritative sprint record (commit filesystem progress). Never waive a gate or change the approved plan. Never mark human acceptance.`);
   }
   async function start(args: string, ctx: ExtensionCommandContext, resume: boolean) {
+    if (insideWorker) return ctx.ui.notify('Sprint workers cannot start or resume a sprint. Return control to team-lead.', 'warning');
     if (active || pending || !ctx.isIdle()) return ctx.ui.notify('Wait for the current run to finish or /sprint-stop.', 'warning');
     const {once,target,note} = resume
       ? {once:false,target:remembered?.target,note:[remembered?.note,args.trim()].filter(Boolean).join('\n')}

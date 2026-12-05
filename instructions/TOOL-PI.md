@@ -186,13 +186,13 @@ Do not ignore `.pi/prompts/`, `.pi/skills/`, `.agents/skills/`, or durable sprin
 From the repo root:
 
 ```bash
-pi --approve --no-extensions --tools read,grep,find,ls -p "List the available project skills and prompt templates. Summarize which prompt owns planning, which owns execution, and whether any optional prompt has overlapping responsibility. Do not edit files."
+pi --approve --tools read,grep,find,ls -p "List the available project skills and prompt templates. Summarize which prompt owns planning, which owns execution, and whether any optional prompt has overlapping responsibility. Do not edit files."
 ```
 
 Then test one worker explicitly:
 
 ```bash
-pi --approve --no-extensions --tools read,grep,find,ls --skill .agents/skills/review-agent/SKILL.md -p "Read the project instructions and summarize the review boundaries. Do not edit files."
+pi --approve --tools read,grep,find,ls --skill .agents/skills/review-agent/SKILL.md -p "Read the project instructions and summarize the review boundaries. Do not edit files."
 ```
 
 Fix missing frontmatter, invalid skill names, or path mistakes before planning real work.
