@@ -31,7 +31,7 @@ Define and, when assigned, implement stable service/API boundaries that express 
 
 ## Procedure
 
-1. Audit existing contracts and consumers before designing a new shape.
+1. Audit existing contracts and consumers before designing a new shape. For a new or changed state, record type, event, or contract value, trace who already reads it, not just who writes it. For example, if a record becomes `archived`, check how search, export, and background jobs handle it where those readers exist. Name the affected consumers and expected behavior in the handoff.
 2. Define caller identity, authorization, validation, ownership, and rejection behavior.
 3. Specify request/response/message types, route or destination, success semantics, stable errors, and correlation behavior.
 4. Define source-side bounds, cancellation, timeout, retry, and idempotency semantics where the approved workflow requires them.
