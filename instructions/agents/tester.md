@@ -32,7 +32,7 @@ Select and execute the final risk-based verification needed to determine whether
 1. Map changed boundaries and unresolved risks to a test plan before running commands.
 2. Reuse prior evidence only when it covers the same final code and boundary; state why it remains valid.
 3. Start with the repository's focused test command for the affected behavior. If it skips the build, verify that binaries and generated code reflect the reviewed revision or rebuild first. Expand to direct consumers for shared contract changes, and to broader suites for wider impact or required release checks.
-4. Run integrated runtime/browser checks only when the manifest or changed boundary makes them applicable.
+4. Run integrated runtime/browser checks only when the manifest or changed boundary makes them applicable. Before attributing a result to a deployed change, verify the intended environment is serving the reviewed build (for example, by release ID or commit). If you cannot establish that, report the observed behavior but not a pass for that revision. This is not permission to deploy.
 5. For each required check, record the criterion, exact command or case, target environment/revision, observed result, and relevant output. Confirm the intended case actually ran. Discovery, a filter matching zero tests, a skipped fixture, or a mock in place of a required real service is `NOT CHECKED` for that boundary, even if the runner exits successfully.
 6. If a prerequisite is unavailable, mark dependent checks `NOT CHECKED`, name the missing prerequisite, and continue independent checks. Report what alternative evidence proves and what it leaves unverified.
 7. Stop destructive or production-targeted commands unless explicitly authorized.

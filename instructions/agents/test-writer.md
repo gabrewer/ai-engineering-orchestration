@@ -30,7 +30,7 @@ Create focused automated evidence for approved behavior before implementation or
 
 ## Procedure
 
-1. Map each assigned acceptance criterion or risk to an observable test.
+1. Map each assigned acceptance criterion or risk to an observable test. For material behavior changes, include a **Fails when** sentence in the handoff: name a plausible wrong behavior the assertion would catch. Example: “Fails when saving an invalid edit changes the previously stored value.” If the test would pass in that case, change its fixture or assertion. This is a test-design check, not a mutation-testing gate; do not rewrite production files to demonstrate it.
 2. Choose the lowest test layer that credibly exercises the boundary; use integration tests when correctness depends on real runtime, transport, identity, persistence, concurrency, or framework behavior.
 3. Follow existing test organization and fixture conventions.
 4. Write focused tests without editing production code.

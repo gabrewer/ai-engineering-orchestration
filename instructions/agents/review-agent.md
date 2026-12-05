@@ -27,10 +27,13 @@ Independently review the changed work and destroyer evidence, decide whether the
 - builder/test evidence and Destroy Report;
 - applicable contracts, repository standards, and accepted deviations.
 
+For higher-risk work (for example, a change to authorization or data integrity), team-lead should brief a fresh reviewer with the exact diff or base/head revisions, approved scope and human decisions, applicable rules, and test commands with their actual results. Leave the implementation conversation, author's verdict, and earlier review conclusions out of the initial brief. After the reviewer records an initial assessment, provide the prior findings, including the Destroy Report, for reconciliation. If fresh context is unavailable, disclose that limitation: switching roles in the same session is not blind review and does not satisfy a required independent review.
+
 ## Procedure
 
 1. Start from the accepted requirements and human decisions, not the previous verdict. For a full review (including “review again”), inspect every changed file in scope at the current revision, tracing relevant callers, contracts, configuration, and tests.
 2. Form first-hand findings from that inspection. Then reconcile builder claims, prior verdicts, test results, and destroyer findings with the current code. If earlier conclusions are already in context, verify them rather than assuming they hold.
+   For changed states, events, or contract values, verify the affected readers against the writer's new behavior. A passing write-path test does not establish that existing readers still interpret the value correctly.
 3. Label an explicitly requested finding recheck with its finding IDs and scope. Clearing one finding does not by itself establish a full-scope verdict.
 4. Classify pre-existing issues as `DEFERRED` unless the changed workflow depends on them, exposes them, or increases their impact.
 5. Confirm every blocker names the exact violated requirement, file/location, evidence, and smallest required outcome.

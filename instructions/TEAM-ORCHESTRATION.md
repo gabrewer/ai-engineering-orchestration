@@ -590,6 +590,14 @@ The Refinement step is a **human-in-the-loop handoff**. After execution complete
 
 This is not an automated step. The user decides what happens next.
 
+For the human-facing completion report and acceptance handoff, keep the exact report title. Immediately beneath it, before the detailed evidence headings, give the reader three short lines:
+
+- **Done:** What changed for the user and which check supports that claim.
+- **Open:** What is unverified, deferred, or still risky; say “none” if nothing remains.
+- **Needed from you:** The single next decision or action, or “none.” For UAT, name the scenario to try and what the user should observe.
+
+A passing automated check belongs under **Done** only for what it actually proved; it is not human acceptance. Keep the required evidence and checklist below this summary.
+
 A final **report** is recorded in the selected state backend using `## 🚀 Sprint Complete: <sprint-or-feature-id>` and summarizing:
 - What was built
 - What was verified and how
@@ -600,7 +608,7 @@ A final **report** is recorded in the selected state backend using `## 🚀 Spri
 
 The team-lead must also post `## 🧑‍⚖️ Ready for Acceptance Verification: <sprint-or-feature-id>`. This comment is mandatory and must be derived from the **original** acceptance criteria, scope, design spec, source-of-truth, or source delta audit — not from what happened to be implemented. It must include:
 - an acceptance checklist mapped to the original criteria/scope;
-- manual verification steps for the human;
+- remaining manual verification steps for the human: separate what the agent already demonstrated from what needs human judgment, a second actor, or a later event. For each remaining step, give the role or prerequisite, action, and observable result; keep waiting items open rather than reporting them as passed;
 - expected results;
 - source references, screenshots, planner/reference pages, or artifacts to inspect;
 - unresolved risks, accepted deviations, and remaining deltas;
