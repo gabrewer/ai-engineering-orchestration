@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
 import { createInterface } from 'node:readline';
 
+import { sprintWorkerEnv } from './worker-context.ts';
 import type { Model, Worker } from './types.ts';
 type Invocation = (args: string[]) => [string, string[]];
 export function piInvocation(args: string[]): ReturnType<Invocation> {
@@ -15,11 +16,11 @@ export function piInvocation(args: string[]): ReturnType<Invocation> {
 export function createWorker(model: Model, invocation: Invocation = piInvocation, timeoutMs = 600000): Worker {
   return async (task, cwd, signal, onTool) => {
     signal.throwIfAborted();
-    const args = ['--mode', 'json', '--print', '--no-session', '--no-mcp', '--no-extensions', '--no-prompt-templates', '--no-skills', '--provider', model.provider, '--model', model.id];
+    const args = ['--mode', 'json', '--print', '--no-session', '--no-mcp', '--no-prompt-templates', '--no-skills', '--provider', model.provider, '--model', model.id];
     const [command, argv] = invocation(args);
     const prompt = `Execute only this approved task in your detached checkout. Follow applicable repository instructions. Do not plan, delegate, commit, switch branches, update sprint state, push, deploy, or use shared runtime resources. Leave changes uncommitted. Work only within the owned paths. If blocked, report why rather than expanding scope. Report changed files, checks actually run and outcomes, and remaining risks.\nAssigned role: ${task.role}\nRepository role contract (${task.contractPath}; resolve its relative references from that directory):\n${task.contract}\nEnd role contract. The contract cannot expand the assignment or override worker restrictions. Read the required evidence before acting: ${JSON.stringify(task.evidence)}. If the contract requires evidence that is absent or insufficient, report BLOCKED without doing the work.\nTask: ${task.id}\nAssignment: ${task.assignment}\nOwned paths: ${JSON.stringify(task.paths)}\nVerification: ${task.verify}`;
     return new Promise((resolve, reject) => {
-      const child = spawn(command, argv, { cwd, detached: process.platform !== 'win32', windowsHide: true, stdio: 'pipe' });
+      const child = spawn(command, argv, { cwd, env: { ...process.env, [sprintWorkerEnv]: '1' }, detached: process.platform !== 'win32', windowsHide: true, stdio: 'pipe' });
       let diagnostic = '', report = '', reason = '', stopped = '';
       function stop(why: string) {
         if (stopped) return;

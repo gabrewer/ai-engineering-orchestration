@@ -45,11 +45,13 @@ test('two child processes overlap in real detached worktrees; dependent waits an
 
 test('child receives selected contract, role and evidence, with skill discovery still disabled', async t => {
   const repo = await fixture(t,[task('a')]);
-  const code = `let prompt='';process.stdin.on('data',b=>prompt+=b);process.stdin.on('end',()=>console.log(JSON.stringify({type:'message_end',message:{role:'assistant',stopReason:'stop',content:[{type:'text',text:prompt}]}})));`;
-  const worker = createWorker(model, args => { assert.ok(args.includes('--no-skills')); return [process.execPath,['-e',code]]; });
+  const code = `let prompt='';process.stdin.on('data',b=>prompt+=b);process.stdin.on('end',()=>console.log(JSON.stringify({type:'message_end',message:{role:'assistant',stopReason:'stop',content:[{type:'text',text:JSON.stringify({prompt,worker:process.env.PI_SPRINT_WORKER})}]}})));`;
+  const worker = createWorker(model, args => { assert.ok(args.includes('--no-skills')); assert.ok(!args.includes('--no-extensions') && !args.includes('-ne'), 'workers must retain configured Pi extensions'); return [process.execPath,['-e',code]]; });
   const {results:[r]} = await run(repo, worker);
   assert.equal(r.status,'returned');
-  for (const s of ['Assigned role: builder','Builder must check upstream inputs.','inputs.md','Write a']) assert.ok(r.report.includes(s),s);
+  const child = JSON.parse(r.report);
+  assert.equal(child.worker, '1');
+  for (const s of ['Assigned role: builder','Builder must check upstream inputs.','inputs.md','Write a']) assert.ok(child.prompt.includes(s),s);
 });
 for (const [label, override, error] of [
   ['missing role', {role:undefined}, /Incomplete handoff/],
