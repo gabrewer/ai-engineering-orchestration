@@ -8,9 +8,9 @@ The Pi workflow has two delivery front doors and one separately invoked review f
 
 - `/pm-agent` owns the end-to-end planning experience.
 - `/team-lead` owns the end-to-end execution experience.
-- `/pr-agent` owns pull-request preparation, authorized opening/refresh, cumulative review, and human merge-readiness reporting.
+- `/pull-request` owns pull-request preparation, authorized opening/refresh, cumulative review, and human merge-readiness reporting.
 
-Worker specialization belongs primarily in skills loaded by those prompts. `/pr-agent` is intentionally separate: Team Lead never invokes it automatically, and invoking it never implies permission to push, edit provider state, or merge. Avoid mechanically turning every internal phase into another prompt, but allow additional prompts when they represent a clear standalone workflow or useful operator command. Before generating project resources, show the proposed prompt-to-skill map and confirm that planning, execution, and cumulative PR review remain understandable without exposing orchestration internals to the user.
+Worker specialization belongs primarily in skills loaded by those prompts. `/pull-request` is intentionally separate: Team Lead never invokes it automatically. Only the developer's explicit invocation authorizes the matching publication or review path; neither path authorizes merging. Avoid mechanically turning every internal phase into another prompt, but allow additional prompts when they represent a clear standalone workflow or useful operator command. Before generating project resources, show the proposed prompt-to-skill map and confirm that planning, execution, and cumulative PR review remain understandable without exposing orchestration internals to the user.
 
 Project-specific guidance may specialize this topology. Treat a change to front-door ownership as an intentional design decision, not an accidental consequence of a generated blueprint.
 
@@ -96,7 +96,7 @@ AGENTS.md                         # Repo-wide Pi instructions; create only if ab
   prompts/
     pm-agent.md                   # planning front door
     team-lead.md                  # execution/build-loop front door
-    pr-agent.md                   # standalone PR lifecycle/review front door
+    pull-request.md                   # standalone PR lifecycle/review front door
     pr-checkpoint.md              # on-demand branch growth / PR boundary report
 .agents/
   skills/
@@ -163,9 +163,9 @@ Install all three:
 
 - `.pi/prompts/pm-agent.md` — converts a PRD/spec into an audited sprint issue/file.
 - `.pi/prompts/team-lead.md` — executes an approved sprint through worker skills and quality gates.
-- `.pi/prompts/pr-agent.md` — prepares, opens, refreshes, and cumulatively reviews a pull request through `.agents/skills/pr-agent/SKILL.md`.
+- `.pi/prompts/pull-request.md` — prepares, opens, refreshes, and cumulatively reviews a pull request through `.agents/skills/pr-agent/SKILL.md`.
 
-All prompts must use the automatically loaded repo-level instructions containing the persisted state backend, name any additional files to read first, and include their permission boundaries and deterministic verification requirements. They must resolve the backend from repository context rather than accepting it as a routine prompt argument or spending a separate tool call to reload `AGENTS.md`. PM and Team Lead must preserve the canonical acceptance-verification rules. PR Agent must remain separately invoked, default to read-only `prepare`, require explicit confirmation for every remote mutation, review the complete base-to-head diff, and never merge.
+All prompts must use the automatically loaded repo-level instructions containing the persisted state backend, name any additional files to read first, and include their permission boundaries and deterministic verification requirements. They must resolve the backend from repository context rather than accepting it as a routine prompt argument or spending a separate tool call to reload `AGENTS.md`. PM and Team Lead must preserve the canonical acceptance-verification rules. Keep PR Agent separately invoked. Resolve the target before remote writes: publication covers the intended committed feature branch and matching PR only; existing-PR review never authorizes pushing or republishing. Review the complete published base-to-head diff, post only authorized evidence, and never merge.
 
 The generated `/pm-agent` prompt must record scope, exclusions, acceptance criteria, dependencies, applicability classifications, required specialist phases, and verification expectations in the approved sprint manifest. The generated `/team-lead` prompt must treat that manifest as the planning handoff contract: perform an execution-readiness preflight, then execute the recorded decisions without repeating PM analysis or adding speculative work. It may return an affected task to planning only under the canonical conditions in `TEAM-ORCHESTRATION.md`.
 
@@ -205,7 +205,7 @@ Pi prompt templates live in `.pi/prompts/*.md` and become slash commands in inte
 
 High-quality project workflows should use **thin, project-specific front-door prompts** rather than generic agent invocations. A good `/pm-agent` prompt reads the design/spec, audits source, creates the authoritative sprint issue/file, and defines the task quality bar. A good `/team-lead` prompt runs the build loop itself, loading worker skills by path at each phase and enforcing the canonical gates from `TEAM-ORCHESTRATION.md` before completion.
 
-Use worker skills for internal phases by default. `/pr-agent` qualifies as a separate front door because cumulative PR review and provider-side authorization are distinct from planning and implementation. Add any other prompt only when it gives the user a distinct workflow or operator utility, and state how it relates to the three front doors.
+Use worker skills for internal phases by default. `/pull-request` qualifies as a separate front door because cumulative PR review and provider-side authorization are distinct from planning and implementation. Add any other prompt only when it gives the user a distinct workflow or operator utility, and state how it relates to the three front doors.
 
 Example:
 
@@ -219,6 +219,8 @@ Use the configured state backend from the automatically loaded repository instru
 ```
 
 Templates support `$1`, `$2`, `$@`, and related positional argument forms.
+
+Generate `.pi/prompts/pull-request.md` using the [fresh PR review handoff contract](../projects/pi-pull-review/README.md#prompt-contract). Preserve repository-specific publication, reviewer skill/model routing, posting and UAT rules. Resolve no argument or an issue number to a published branch PR first; an open PR number requests review only, not republication. Hand the published URL, base/head SHAs, reviewer skill path and neutral scope references to `start_pr_review`. The fresh reviewer calls `finish_pr_review`; only the original session resumes with head revalidation and authorized posting. Do not rerun `/pull-request` in the reviewer, generate a second launcher prompt, spawn another reviewer, create a worktree, or start retro. If the extension or required reviewer is unavailable, report the review as incomplete; never substitute a same-context verdict.
 
 If the project installs the optional [parallel `/sprint` extension](../projects/pi-sprint/README.md), the user's explicit `/sprint <target>` is approval to execute that existing sprint. GitHub issues need no special markup, approval comment, digest, or label. Team-lead dispatches existing issue tasks through `sprint_workers`, records results and calls `sprint_handoff` at a blocker or acceptance gate. Filesystem sprints use committed task lists. Progress prose alone does not stop execution. Use `--once` when only one batch is authorized.
 
@@ -249,7 +251,7 @@ For this orchestration style, install at least:
 ```text
 .pi/prompts/pm-agent.md       # spec/design → audited sprint issue/file
 .pi/prompts/team-lead.md      # sprint issue/file → build loop + gates + final summary + acceptance checklist
-.pi/prompts/pr-agent.md       # branch/PR → prepare/open/refresh/cumulative review + human readiness
+.pi/prompts/pull-request.md       # branch/PR → prepare/open/refresh/cumulative review + human readiness
 .pi/prompts/pr-checkpoint.md  # branch/base → commits/files + review-boundary recommendation
 ```
 
@@ -298,9 +300,9 @@ Run orchestration through the Pi front-door prompts:
 
 - `/pm-agent <feature-or-prd>` plans the work with the repository's configured state backend and prepares the authoritative sprint record.
 - `/team-lead <sprint-or-feature-id>` executes an approved plan with the configured state backend through the worker skills and canonical quality gates.
-- `/pr-agent [prepare|open|refresh|review] [branch|issue|PR] [draft|ready]` runs the standalone PR lifecycle and cumulative review workflow; mode defaults to read-only `prepare`.
+- `/pull-request [issue-or-pr-number]` creates or updates the branch PR for no argument or an issue, then independently reviews it. An open PR number requests fresh review of that published revision without a push or republication.
 
-The Team Lead reads each required `SKILL.md` before adopting that worker role. PR Agent loads `.agents/skills/pr-agent/SKILL.md`, remains outside Team Lead execution, and requires explicit confirmation before push, PR creation/editing, or durable provider updates. Neither workflow may merge a PR. If a project later adds an extension for isolated delegation, that extension must preserve the same worker contracts, tool restrictions, and evidence rules.
+The Team Lead reads each required `SKILL.md` before adopting that worker role. PR Agent loads `.agents/skills/pr-agent/SKILL.md`, remains outside Team Lead execution, and honors the publication or review authority granted by this invocation and the project's safety gates. Asking for review of an existing PR does not authorize republishing it. Neither workflow may merge a PR. If a project later adds an extension for isolated delegation, that extension must preserve the same worker contracts, tool restrictions, and evidence rules.
 
 ---
 
@@ -327,7 +329,7 @@ Useful extension ideas for this workflow:
 - add custom tools for reading/writing the selected state backend consistently;
 - route important prompts/skills to stronger models with a shared `.pi/skill-models.json` configuration.
 
-A proven Pi setup uses `.pi/extensions/skill-model-router.ts` plus `.pi/skill-models.json` so `/team-lead`, `/pm-agent`, `/pr-agent`, destroyer, reviewer, tester, and specialized builders get deliberate model/thinking settings.
+A proven Pi setup uses `.pi/extensions/skill-model-router.ts` plus `.pi/skill-models.json` so `/team-lead`, `/pm-agent`, `/pull-request`, destroyer, reviewer, tester, and specialized builders get deliberate model/thinking settings.
 
 Extensions are TypeScript modules and can register tools via `pi.registerTool()` and commands via `pi.registerCommand()`.
 
