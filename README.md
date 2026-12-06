@@ -111,6 +111,7 @@ For project setup, start with:
 - [`instructions/AGENT-GENERATION.md`](instructions/AGENT-GENERATION.md) — generate project-tailored agents
 - [`retro`](.agents/skills/retro/SKILL.md) — a starter skill for turning session corrections into verified process improvements (Pi: `/skill:retro`)
 - [`instructions/TEAM-ORCHESTRATION.md`](instructions/TEAM-ORCHESTRATION.md) — run planning and execution
+- [`projects/pi-pull-review/`](projects/pi-pull-review/README.md) — run the generated PR review in fresh Pi context and return findings to the implementation session
 - [`projects/pi-sprint/`](projects/pi-sprint/README.md) — run parallel Pi workers with optional single-batch execution from an approved sprint issue or filesystem manifest
 
 Then:
