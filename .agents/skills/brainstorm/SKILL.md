@@ -37,7 +37,7 @@ Don't ask all of these. Read the conversation. Some ideas need more exploration 
 
 As the picture gets clearer, decisions will naturally surface. When they do, don't let them slide by. Name the tradeoff clearly and offer the user a real choice:
 
-Present three distinct options with a brief reason for each. Say which one you'd lean toward and why. Then let them choose, combine, or go a completely different direction.
+Present the real alternatives with a brief reason for each; don't invent a third option to fill a quota. Say which one you'd lean toward and why. Then let them choose, combine, or go a completely different direction.
 
 Examples of the kinds of tradeoffs that come up:
 
@@ -72,15 +72,23 @@ When they say yes, produce a clean, practical product requirements document. Use
 
 **Problem & Audience** — What problem does this solve, and for whom? Be specific. Use the real person you talked about earlier, not a generic segment.
 
-**Core Features** — Ranked by priority. Each feature gets a name, a one-sentence description, and a priority level (must-have, should-have, nice-to-have). Keep this tight — five to eight features for a first version, not twenty.
+**Goals & Success Measures** — What outcome would tell the user this solved their problem? Use an observable signal; don't invent a metric or target.
+
+**Core Flows & Features** — Walk through the smallest useful version from entry to outcome. Rank features by what that flow needs, not a target feature count.
 
 **Non-Goals** — What this product deliberately will not do. This section is just as important as the features. It protects the builder from scope creep and keeps the vision sharp.
 
-**Technical Considerations** — Suggested stack and architecture notes. Be opinionated here — recommend specific technologies based on what the user described. Flag any technical risks or unknowns. Note any third-party services or APIs that would be needed.
+**Constraints & Dependencies** — Capture what the workflow requires: for example, who can change a record, what survives a reload, or what a user sees when a request fails. Note existing technical constraints; label suggested technologies as options, not approved architecture.
 
 **Milestones** — A simple breakdown for getting to a first buildable version. Three to five milestones, each with a clear deliverable. Not a timeline — milestones are about sequence and dependencies, not dates.
 
 **Open Questions** — Anything that came up during the conversation that still needs an answer. Decisions that were deferred, unknowns that need research, things the user said "I'll figure that out later" about. Capture them here so nothing gets lost.
+
+**User-Visible Acceptance Criteria** — Describe what a person can do and what they observe afterward. Include accessibility and recovery expectations where they affect that flow. Keep unresolved choices in Open Questions rather than guessing.
+
+### Hand off one product brief
+
+When saving the PRD, use the project's existing design location and naming convention. Search for the same outcome first: refine its existing PRD rather than creating a competing brief. If the request delivers something the earlier PRD explicitly excluded, propose a linked follow-on rather than silently changing the approved scope. Hand the brief and open decisions to `product-designer`; permission to draft a PRD is not sprint approval.
 
 ## Your rules
 

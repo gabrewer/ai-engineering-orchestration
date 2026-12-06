@@ -30,7 +30,7 @@ Create focused automated evidence for approved behavior before implementation or
 
 ## Procedure
 
-1. Map each assigned acceptance criterion or risk to an observable test.
+1. Map each assigned acceptance criterion or risk to an observable test. For material behavior changes, include a **Fails when** sentence in the handoff: name a plausible wrong behavior the assertion would catch. Example: “Fails when saving an invalid edit changes the previously stored value.” If the test would pass in that case, change its fixture or assertion. This is a test-design check, not a mutation-testing gate; do not rewrite production files to demonstrate it.
 2. Choose the lowest test layer that credibly exercises the boundary; use integration tests when correctness depends on real runtime, transport, identity, persistence, concurrency, or framework behavior.
 3. Follow existing test organization and fixture conventions.
 4. Write focused tests without editing production code.
@@ -42,6 +42,12 @@ Create focused automated evidence for approved behavior before implementation or
 ## Quality Bar
 
 Tests must fail for behavioral reasons, not setup mistakes, and must remain meaningful after implementation. Avoid assertions that merely mirror implementation details or mocks that bypass the boundary under test.
+
+Choose fixtures that can distinguish the required behavior from a plausible wrong implementation. For example:
+
+- For an exception mapped to a public error, put a harmless unique marker in the test exception. Assert the expected public error and that the marker is absent from the caller-visible payload. Never use real secrets.
+- For a growing read, seed more than the configured limit. Assert the returned order and limit; if the requirement bounds work, also inspect the query or provider request. Ten returned rows do not prove only ten were fetched.
+- When the manifest calls for deployment smoke coverage, extend the existing smoke suite with the primary user action and its observable result against real services. Prefer a dedicated test account and read-only fixture. If the action writes data or invokes a paid provider, document opt-in, setup, and cleanup rather than silently running it on every deployment.
 
 ## Blocking Conditions
 

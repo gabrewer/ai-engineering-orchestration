@@ -21,7 +21,7 @@
 
 ## Scope
 
-<!-- Call out the main paths touched, for example: `instructions/`, `skills/`, `projects/piloop/`. -->
+<!-- Call out the main paths touched, for example: `instructions/`, `.agents/skills/`, `projects/pi-sprint/`. -->
 
 **Primary areas changed:**
 

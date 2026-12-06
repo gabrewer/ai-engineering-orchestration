@@ -39,11 +39,21 @@ Generated agents must reference project-specific files and commands, must not as
 2. Summarize the discovered project and environment, including assumptions and conflicts.
 3. Propose a compact map of front-door agents, workers, environment tailoring, model assignments, and permissions.
 4. Confirm any material ambiguity with the human.
-5. Generate the active tool's native definitions using the relevant `TOOL-*.md` instructions.
+5. Generate the active tool's native definitions using the relevant `TOOL-*.md` instructions. Include the [starter `retro` skill](../.agents/skills/retro/SKILL.md) in the initial skill set for every repo, independent of stack and state backend. Use the tool's discoverable skill location or native equivalent. Reuse an existing equivalent rather than installing a competing copy. Document its actual invocation (Pi: `/skill:retro`); it is a human-invoked utility, not a worker or a new release gate.
 6. Generate repository-level routing instructions for `pm-agent` and `team-lead`.
 7. Validate that generated resources use the discovered commands, paths, and environments.
 
 The generated resources are project configuration. This file and the canonical worker contracts remain the source of truth for generation behavior; `TEAM-ORCHESTRATION.md` remains the source of truth for planning and execution behavior.
+
+## Tailor the starter retro before finishing setup
+
+Copying the starter is **scaffolding**, not completion of generation. During first-time generation, add a short **Repository context** section to the target's retro skill or enrich its equivalent in place. Keep the shared retro steps and approval boundary intact. Use the discovery already performed for the team:
+
+- **Evidence:** Point to the repository instruction that selects the state backend and say where to find the authoritative sprint issue or file and its review/test evidence. Reference the setting rather than introducing a second one.
+- **Owners:** Name the actual reviewer checklist, workflow skills, and project guide that own recurring decisions. Use repo-relative paths and link rather than copying their rules.
+- **Checks:** For each relevant check, name the owning test, lint, hook, or CI path and the exact command from its script, config, or workflow, including the working directory where needed. Distinguish checks that exist from checks that CI actually runs. For a new repo with no suite yet, say so; do not invent a command.
+
+Validate with one read-only example: trace a plausible correction to its evidence, one existing owner, and how the proposed fix would be verified. Resolve paths and command definitions; do not claim the check passed unless it ran. On later setup runs keep repo-authored guidance. If a reference is stale, propose a targeted update rather than replacing the skill with the starter.
 
 ## Output
 

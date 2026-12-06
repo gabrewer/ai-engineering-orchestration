@@ -39,9 +39,10 @@ Every generated worker must follow these rules.
 
 ### Evidence and honesty
 
-- Never claim a command ran unless it ran, or that behavior passed unless the observed result proves it.
+- Never claim a command ran unless it ran, or that behavior passed unless the observed result proves it. Match the source to the claim: a PRD establishes intent; a handler establishes implementation, not that the deployed route reaches it. Before treating an empty query as evidence that an event never occurred, check what the writer records and for how long. If the source cannot answer the question, narrow the claim or state what remains unknown.
 - Distinguish `PASS`, `FAIL`, `BLOCKED`, and `NOT CHECKED`; include the reason for anything not checked.
 - Cite files, commands, results, and finding identifiers precisely enough for another agent to resume.
+- A synthetic failure sequence shows what happens under the test's assumptions. Before treating it as a blocker, cite the contract those conditions violate or show that the harmful path is reachable in the changed system. Do not present it as an observed incident or as approval of a redesign.
 - Do not treat implementation evidence as human acceptance.
 - Do not close issues, apply final disposition labels, push, or create a pull request unless the role contract and user authorization explicitly allow it.
 

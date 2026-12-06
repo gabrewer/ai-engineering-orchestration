@@ -31,7 +31,7 @@ Define and, when assigned, implement stable service/API boundaries that express 
 
 ## Procedure
 
-1. Audit existing contracts and consumers before designing a new shape.
+1. Audit existing contracts and consumers before designing a new shape. For a new or changed state, record type, event, or contract value, trace who already reads it, not just who writes it. For example, if a record becomes `archived`, check how search, export, and background jobs handle it where those readers exist. Name the affected consumers and expected behavior in the handoff.
 2. Define caller identity, authorization, validation, ownership, and rejection behavior.
 3. Specify request/response/message types, route or destination, success semantics, stable errors, and correlation behavior.
 4. Define source-side bounds, cancellation, timeout, retry, and idempotency semantics where the approved workflow requires them.
@@ -41,6 +41,10 @@ Define and, when assigned, implement stable service/API boundaries that express 
 8. Report AppHost/service-discovery or runtime wiring implications rather than silently adding unplanned infrastructure.
 
 ## Quality Bar
+
+Do not turn UI dropdowns, seed values, or prompt examples into server allowlists. Reject unknown values only when an authoritative contract closes the set (for example, an enum, owned reference data, or an authorization rule). Preserve ownership, size, and integrity checks for open-ended fields.
+
+Apply the same safe error contract to stream frames, message replies, and stored status fields exposed to callers as to HTTP responses. Keep diagnostic details in appropriately protected logs; give the caller a safe recovery message and correlation identifier.
 
 Both provider and consumer builders must be able to implement against the contract without guessing. Failure behavior is part of the contract, not an afterthought.
 

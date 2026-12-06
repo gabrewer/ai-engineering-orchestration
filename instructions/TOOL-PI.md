@@ -186,13 +186,13 @@ Do not ignore `.pi/prompts/`, `.pi/skills/`, `.agents/skills/`, or durable sprin
 From the repo root:
 
 ```bash
-pi --approve --no-extensions --tools read,grep,find,ls -p "List the available project skills and prompt templates. Summarize which prompt owns planning, which owns execution, and whether any optional prompt has overlapping responsibility. Do not edit files."
+pi --approve --tools read,grep,find,ls -p "List the available project skills and prompt templates. Summarize which prompt owns planning, which owns execution, and whether any optional prompt has overlapping responsibility. Do not edit files."
 ```
 
 Then test one worker explicitly:
 
 ```bash
-pi --approve --no-extensions --tools read,grep,find,ls --skill .agents/skills/review-agent/SKILL.md -p "Read the project instructions and summarize the review boundaries. Do not edit files."
+pi --approve --tools read,grep,find,ls --skill .agents/skills/review-agent/SKILL.md -p "Read the project instructions and summarize the review boundaries. Do not edit files."
 ```
 
 Fix missing frontmatter, invalid skill names, or path mistakes before planning real work.
@@ -220,13 +220,15 @@ Use the configured state backend from the automatically loaded repository instru
 
 Templates support `$1`, `$2`, `$@`, and related positional argument forms.
 
+If the project installs the optional [parallel `/sprint` extension](../projects/pi-sprint/README.md), the user's explicit `/sprint <target>` is approval to execute that existing sprint. GitHub issues need no special markup, approval comment, digest, or label. Team-lead dispatches existing issue tasks through `sprint_workers`, records results and calls `sprint_handoff` at a blocker or acceptance gate. Filesystem sprints use committed task lists. Progress prose alone does not stop execution. Use `--once` when only one batch is authorized.
+
 ### Prompt quality checklist
 
 Use the Lessi.App sequence-parity workflow as the target quality bar for generated Pi prompt templates:
 
 - **Read-before-write list**: name exact standards, spec files, source areas, tests, and existing issue comments to read before planning or execution.
 - **Single source of truth**: read the repository's persisted backend marker and state whether GitHub Issues or filesystem is authoritative; do not make it a per-run choice. In GitHub mode, prefer one umbrella/control sprint issue with comments/checklists when the human wants to avoid issue sprawl.
-- **Planning/execution handoff**: `/pm-agent` records scope and applicability decisions; `/team-lead` consumes them, checks execution readiness, and does not reproduce planning analysis unless a canonical planning-return condition is discovered.
+- **Planning/execution handoff**: `/pm-agent` records scope and applicability decisions; `/team-lead` consumes them, checks execution readiness, and never performs planning. Accept explicit `/sprint <target>` invocation as human approval of that target; otherwise use approval recorded through planning. Resume must not authorize changed scope; return material planning gaps to `/pm-agent` instead of resolving them during execution.
 - **Full-stack default**: require a Contract Impact Check before tasking. Frontend-only is allowed only when explicitly marked `UI polish only`, `docs only`, or `frontend prototype only`.
 - **No state tunneling**: forbid production behavior that hides structured domain state in free-text fields such as `notes`, `description`, `metadataJson`, or local/session storage when a typed API contract is required.
 - **Write-side validation**: if typed IDs link persisted resources, require create/update paths to reject malformed, nonexistent, deleted, cross-user/tenant, and invalid child-item references before persistence.

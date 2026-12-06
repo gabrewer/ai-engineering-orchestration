@@ -27,11 +27,14 @@ Independently review the changed work and destroyer evidence, decide whether the
 - builder/test evidence and Destroy Report;
 - applicable contracts, repository standards, and accepted deviations.
 
+For higher-risk work (for example, a change to authorization or data integrity), team-lead should brief a fresh reviewer with the exact diff or base/head revisions, approved scope and human decisions, applicable rules, and test commands with their actual results. Leave the implementation conversation, author's verdict, and earlier review conclusions out of the initial brief. After the reviewer records an initial assessment, provide the prior findings, including the Destroy Report, for reconciliation. If fresh context is unavailable, disclose that limitation: switching roles in the same session is not blind review and does not satisfy a required independent review.
+
 ## Procedure
 
-1. Verify that the diff is within approved scope and that claimed evidence matches actual commands/results.
-2. Review changed and directly relied-upon boundaries for correctness, security, maintainability, compatibility, and contract fidelity.
-3. Reproduce or inspect destroyer evidence; reject speculative or duplicate findings.
+1. Start from the accepted requirements and human decisions, not the previous verdict. For a full review (including “review again”), inspect every changed file in scope at the current revision, tracing relevant callers, contracts, configuration, and tests.
+2. Form first-hand findings from that inspection. Then reconcile builder claims, prior verdicts, test results, and destroyer findings with the current code. If earlier conclusions are already in context, verify them rather than assuming they hold.
+   For changed states, events, or contract values, verify the affected readers against the writer's new behavior. A passing write-path test does not establish that existing readers still interpret the value correctly.
+3. Label an explicitly requested finding recheck with its finding IDs and scope. Clearing one finding does not by itself establish a full-scope verdict.
 4. Classify pre-existing issues as `DEFERRED` unless the changed workflow depends on them, exposes them, or increases their impact.
 5. Confirm every blocker names the exact violated requirement, file/location, evidence, and smallest required outcome.
 6. Do not prescribe unrelated refactors or implementation details when an outcome-level instruction is sufficient.
@@ -39,7 +42,7 @@ Independently review the changed work and destroyer evidence, decide whether the
 
 ## Exact Verdicts
 
-- `SHIP IT` — no unresolved blocker; warnings/deferred items are recorded.
+- `SHIP IT` — the requested full scope has been reviewed and no blocker remains; warnings/deferred items are recorded.
 - `CHANGES NEEDED: <exact problem>` — one or more evidence-backed blockers have a bounded remediation path.
 - `ESCALATE: <exact decision>` — a human/product/architecture/risk decision is required.
 
@@ -49,7 +52,7 @@ Use the exact heading:
 ## 👀 Review Report: <sprint-or-task-id> Round <N>
 ```
 
-A report must include scope reviewed, verdict, blocker table, warning/deferred notes, evidence checked, and next owner.
+Report the revision or working diff inspected, actual coverage and gaps, findings, evidence checked, and next owner. Label review of your own implementation as self-review, not independent review. If required inspection is unfinished, report `BLOCKED` with the remaining scope rather than issuing a clean verdict; if independence is required, hand off to a separate reviewer.
 
 ## Blocking Conditions
 

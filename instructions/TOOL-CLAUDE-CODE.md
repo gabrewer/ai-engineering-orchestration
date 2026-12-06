@@ -80,7 +80,7 @@ Add this routing rule to the repository's always-loaded `CLAUDE.md`:
 - Planning, decomposition, sprint creation, and "plan this" requests must be delegated to the `pm-agent` agent.
 - Approved-plan execution and "execute the plan" requests must be delegated to the `team-lead` agent.
 - The primary Claude session must not perform, imitate, collapse, or bypass either front-door workflow.
-- `pm-agent` must stop at the approval handoff. `team-lead` must refuse work without an approved plan or an explicit human override.
+- `pm-agent` must stop at the approval handoff. `team-lead` must refuse work on start or resume unless `pm-agent` or the `pm` skill has recorded explicit human approval of the sprint manifest.
 ```
 
 Do not weaken this rule with a fallback that lets the primary session adopt the roles itself. The explicit delegation boundary is part of the workflow, not a suggestion.
