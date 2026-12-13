@@ -5,7 +5,8 @@
   "type": "module",
   "pi": {
     "extensions": [
-      "./extension.ts"
+      "./extension.ts",
+      "./skill-model-router.ts"
     ]
   },
   "scripts": {

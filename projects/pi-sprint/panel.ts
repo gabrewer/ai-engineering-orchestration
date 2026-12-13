@@ -1,6 +1,6 @@
 import type { ExtensionAPI, ExtensionCommandContext } from '@earendil-works/pi-coding-agent';
 import type { Observe, Run, WorkerResult } from './types.ts';
-interface Row { id:string; start:number; end?:number; result?:WorkerResult; status:string; activity:string }
+interface Row { id:string; model?:string; start:number; end?:number; result?:WorkerResult; status:string; activity:string }
 interface Panel { target:string; phase:string; status:string; model:string; workers:Map<string,Row>; note:string; report?:string }
 // A projection of local runtime events, never a source of execution state.
 const clean = (value: unknown) => String(value ?? '').replace(/\x1b\][^\x07]*(?:\x07|\x1b\\)/g,'').replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim();
@@ -15,8 +15,17 @@ export function renderPanel(s: Panel, fancy: boolean, details: boolean, now=Date
   const lines = [badge([[`SPRINT ${s.target}`,25],[s.phase.toUpperCase(),24],[s.status.toUpperCase(),color(s.status)]],fancy),
     ['Preflight','Coordinate','Build','Reconcile','Handoff'].map(p=>p===s.phase?`[${p}]`:p).join(fancy?' › ':' > ')];
   for (const w of s.workers.values()) {
-    lines.push(badge([[w.id,238],[w.status.toUpperCase(),color(w.status)],[elapsed((w.end??now)-w.start),236]],fancy)+` ${clean(s.model)}`,`  ${clean(w.activity).slice(0,240)}`);
-    if (details && w.result) lines.push(`  Worktree: ${clean(w.result.checkout)}`,`  Report: ${clean(w.result.report).slice(0,500)}`);
+    lines.push(badge([[w.id,238],[w.status.toUpperCase(),color(w.status)],[elapsed((w.end??now)-w.start),236]],fancy)+` ${clean(w.model ?? s.model)}`,`  ${clean(w.activity).slice(0,240)}`);
+    if (details && w.result) {
+      const { observed, base, workerReport, diagnostics } = w.result;
+      const evidence = observed
+        ? `${observed.changed.length} changed path(s); ${observed.outsideScope.length} outside scope; HEAD ${observed.head === base ? 'unchanged' : 'changed'}.`
+        : 'Changed paths and HEAD unknown.';
+      lines.push(`  Worktree: ${clean(w.result.checkout)}`);
+      lines.push(`  Extension observed: ${evidence}`);
+      lines.push(`  Worker reported: ${clean(workerReport).slice(0,500) || 'No report available.'}`);
+      for (const note of diagnostics) lines.push(`  Extension diagnostic: ${clean(note).slice(0,500)}`);
+    }
   }
   if (s.note) lines.push(`  ${clean(s.note).slice(0,400)}`);
   if (details && s.report) lines.push(`  Results: ${clean(s.report)}`);
@@ -63,7 +72,7 @@ export function installPanel(pi: ExtensionAPI, truncate: (line:string,width:numb
       case 'batch': state.workers.clear(); state.report=undefined; state.note=''; state.phase='Build'; break;
       case 'worker': {
         const w=state.workers.get(e.id)??{id:e.id,start:Date.now(),status:e.status,activity:e.activity};
-        Object.assign(w,{status:e.status,activity:e.activity});
+        Object.assign(w,{status:e.status,activity:e.activity}, e.model ? {model:e.model} : {});
         if(e.result){w.result=e.result; w.end=Date.now();}
         state.workers.set(e.id,w); break;
       }

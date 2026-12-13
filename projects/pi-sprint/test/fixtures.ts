@@ -7,8 +7,8 @@ export const task = (id:string, paths=[id], dependsOn:string[]=[]):Task => ({
   assignment:`Write ${id}`, verify:`Read ${id}`
 });
 export const result = (id:string, status='returned'):WorkerResult => ({
-  task:id, status, checkout:'/tmp/'+id, report:'fixture', base:'base', role:'builder',
-  contractPath:'.pi/skills/builder/SKILL.md', evidence:[], verificationRequested:'check',changed:[],outsideScope:[]
+  task:id, status, checkout:'/tmp/'+id, workerReport:'fixture', diagnostics:[], base:'base', role:'builder',
+  contractPath:'.pi/skills/builder/SKILL.md', evidence:[], verificationRequested:'check',observed:{changed:[],outsideScope:[],head:'base'}
 });
 
 // Dynamic event registry used only by the fake Pi host; production uses the SDK overloads.

@@ -77,7 +77,7 @@ Only a human approves the execution-ready manifest. Either `pm-agent` or the `pm
 
 `team-lead` consumes those approved decisions. Its preflight confirms that the manifest is approved, complete enough to execute, internally coherent, and compatible with the current repository state. It must not repeat the PM analysis, silently broaden scope, or add speculative tasks, specialists, checks, or evidence requirements merely because they exist in a generic workflow template.
 
-During execution, `team-lead` owns dispatch of ready tasks in the approved order, worker routing, tactical implementation decisions within task scope, deterministic gates, remediation, commits, status reporting, and acceptance preparation. It may select a narrower risk-based verification command when the manifest permits it, but it may not weaken explicit acceptance criteria or required gates.
+During execution, `team-lead` owns dispatch of ready tasks in the approved order, worker routing, tactical implementation decisions within task scope, deterministic gates, remediation, commits, status reporting, and acceptance preparation. Prove the primary user-visible or contract outcome through the narrowest credible path as soon as it is runnable; resolve failures on that path before expanding implementation or test scope. Keep additional verification risk-based: cover consequential failure modes and materially distinct boundaries, reuse still-valid evidence, and do not add a test for every artifact or checklist row. It may select narrower verification when the manifest permits it, but it may not weaken explicit acceptance criteria or required gates.
 
 Reopen planning only when execution reveals one of these conditions:
 
@@ -350,6 +350,8 @@ Do not report completion from the team-lead until the final control issue/file h
 
 ## Task Definition
 
+When creating or revising a sprint, `pm-agent` must [simplify the work, not the task count](agents/pm.md#task-sizing-and-simplification). Smaller, independently verifiable outcomes can mean more tasks. Preserve agreed scope and required evidence; a shorter board is not a reason to combine unrelated work.
+
 Each Task in the Sprint plan or selected-backend task board includes:
 
 - **Name** — short, descriptive
@@ -434,7 +436,7 @@ Enter through the active AI tool's `team-lead` prompt or agent. The Team Lead:
 2. Performs an execution-readiness preflight, then dispatches according to the dependencies and order already approved through `pm-agent`; it neither builds a new graph nor asks for plan approval.
 3. Executes sprints in sequence and may delegate independent tasks concurrently only when the tool supports safe isolation.
 4. Runs only the specialist phases classified as applicable in the approved manifest, followed by the per-task pipeline.
-5. Runs applicable `test-writer` evidence → assigned builder → build gate → `destroyer` → `review-agent` (up to 6 attempts) → `git-committer` for each task.
+5. Runs applicable `test-writer` evidence → assigned builder, proving the primary outcome as soon as runnable → required build gate → focused `destroyer` probes → `review-agent` (up to 6 attempts) → `git-committer` for each task. Expand tests only for consequential risks, material gaps, explicit acceptance criteria, or mandatory gates.
 6. Applies the Pull Request Size Checkpoint after each committed task or coherent batch.
 7. Delegates the approved risk-based sprint verification to `tester`, then has the `pm` role write the completion summary.
 8. Records every durable status transition and report in the selected state backend.
@@ -561,10 +563,10 @@ Before task implementation, confirm that every applicable domain model, API cont
 
 For each task in the Sprint:
 
-1. **`test-writer` when applicable** — writes the repository-appropriate unit and/or integration tests required by the task's contract and risk; new-behavior tests must fail at write time, while regression tests for existing guarantees may already pass and should be recorded as resilient evidence. When the approved manifest classifies test-writing as not applicable, record its planned non-test verification instead of invoking the role.
-2. **Assigned builders** (`backend-builder` / `frontend-builder`) — write code until all task tests and verification pass
-3. **Build gate** — the repository's documented build command must exit 0 before the destroyer runs. If it fails, the error is fed back to the builder. Code that does not compile never reaches the reviewer.
-4. **`destroyer`** — adversarial testing scoped to this task's code only. Only critical/high findings are actionable. Medium/low are noted but do not block.
+1. **`test-writer` when applicable** — writes the repository-appropriate unit and/or integration tests required by the task's contract and risk; new-behavior tests must fail at write time, while regression tests for existing guarantees may already pass and should be recorded as resilient evidence. Map tests to meaningful behavior and risk; do not mechanically create one test per artifact or checklist item. When the approved manifest classifies test-writing as not applicable, record its planned non-test verification instead of invoking the role.
+2. **Assigned builders** (`backend-builder` / `frontend-builder`) — implement incrementally and prove the primary user-visible or contract outcome through the narrowest credible path as soon as it is runnable. Resolve failures on this path before broadening implementation or test scope; continue until assigned criteria and verification pass.
+3. **Build gate** — the repository's documented required build command must exit 0 before the destroyer runs. If it fails, the error is fed back to the builder. Code that does not compile never reaches the reviewer.
+4. **`destroyer`** — adversarial probes focus on consequential failure paths at changed or relied-upon boundaries. Use the narrowest credible reproduction and report distinct root causes, not a volume of synthetic cases. Only critical/high findings are actionable. Medium/low are noted but do not block.
 5. **`review-agent`** — triages destroyer findings, routes fixes to builders, escalates big issues
 6. **`git-committer`** — commits after `SHIP IT`, then measures and reports the Pull Request Size Checkpoint
 7. **Branch growth gate** — at the strong checkpoint, do not start another independent feature task without a human decision; finish only the smallest coherent stabilization required for a reviewable branch

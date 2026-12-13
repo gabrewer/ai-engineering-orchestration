@@ -37,7 +37,7 @@ test('two child processes overlap in real detached worktrees; dependent waits an
   const code = `const fs=require('node:fs'),p=require('node:path'),id=p.basename(process.cwd()),sync=process.argv[1]; process.stdin.resume();fs.writeFileSync(p.join(sync,id),'ready'); const timer=setInterval(()=>{ if(!fs.existsSync(p.join(sync,id==='a'?'b':'a')))return; clearInterval(timer);fs.writeFileSync(id,'ok'); console.log(JSON.stringify({type:'message_end',message:{role:'assistant',stopReason:'stop',content:[{type:'text',text:'fixture checked'}]}})); },20);`;
   const worker = createWorker(model, () => [process.execPath, ['-e', code, sync]], 15000);
   const { results, report } = await run(repo, worker);
-  assert.deepEqual(results.map(r => [r.task,r.status,r.changed,r.outsideScope]), [['a','returned',['a'],[]],['b','returned',['b'],[]]]);
+  assert.deepEqual(results.map(r => [r.task,r.status,r.observed?.changed,r.observed?.outsideScope]), [['a','returned',['a'],[]],['b','returned',['b'],[]]]);
   assert.equal(results[0].base, results[1].base); assert.equal(git(repo, 'status', '--porcelain'), '');
   assert.deepEqual(JSON.parse(await readFile(report,'utf8')), results);
   await assert.rejects(run(repo, worker), /retire previous/);
@@ -49,10 +49,49 @@ test('child receives selected contract, role and evidence, with skill discovery 
   const worker = createWorker(model, args => { assert.ok(args.includes('--no-skills')); assert.ok(!args.includes('--no-extensions') && !args.includes('-ne'), 'workers must retain configured Pi extensions'); return [process.execPath,['-e',code]]; });
   const {results:[r]} = await run(repo, worker);
   assert.equal(r.status,'returned');
-  const child = JSON.parse(r.report);
+  const child = JSON.parse(r.workerReport!);
   assert.equal(child.worker, '1');
   for (const s of ['Assigned role: builder','Builder must check upstream inputs.','inputs.md','Write a']) assert.ok(child.prompt.includes(s),s);
 });
+test('default model and sprint model are fallbacks when no role-specific mapping exists', async t => {
+  const repo = await fixture(t,[{...task('a'),role:'writer'}]);
+  await mkdir(path.join(repo,'.pi/skills/writer'),{recursive:true});
+  await writeFile(path.join(repo,'.pi/skills/writer/SKILL.md'),'Write docs');
+  await writeFile(path.join(repo,'.pi/skill-models.json'),JSON.stringify({default:{provider:'shared',model:'baseline',thinkingLevel:'medium'}}));
+  await writeFile(path.join(repo,'.gitignore'),'.pi/skill-models.local.json\n');
+  await writeFile(path.join(repo,'.pi/skill-models.local.json'),JSON.stringify({default:{provider:'local',model:'personal',thinkingLevel:'low'}}));
+  git(repo,'add','.'); git(repo,'commit','-m','configure default model');
+  const code = `process.stdin.resume(); console.log(JSON.stringify({type:'message_end',message:{role:'assistant',stopReason:'stop',content:[{type:'text',text:JSON.stringify(process.argv.slice(1))}]}}));`;
+  const {results:[r]} = await run(repo,createWorker(model,args => [process.execPath,['-e',code,'--',...args]]));
+  const args:string[] = JSON.parse(r.workerReport!);
+  assert.deepEqual(['--provider','--model','--thinking'].map(k=>args[args.indexOf(k)+1]),['local','personal','low']);
+
+  const second = await fixture(t,[task('b')]);
+  await writeFile(path.join(second,'.pi/skill-models.json'),JSON.stringify({_readme:'no role model entries'}));
+  git(second,'add','.'); git(second,'commit','-m','configure no overrides');
+  const {results:[fallback]} = await run(second,createWorker(model,args => [process.execPath,['-e',code,'--',...args]]));
+  const fallbackArgs:string[] = JSON.parse(fallback.workerReport!);
+  assert.deepEqual(['--provider','--model'].map(k=>fallbackArgs[fallbackArgs.indexOf(k)+1]),['fixture','model']);
+});
+
+test('each child launches with its role model and parent-local overrides, without recursive sprint registration', async t => {
+  const repo = await fixture(t,[task('a'),{...task('b'),role:'writer'}]);
+  await mkdir(path.join(repo,'.pi/skills/writer'),{recursive:true});
+  await writeFile(path.join(repo,'.pi/skills/writer/SKILL.md'),'Write docs');
+  const shared = {builder:{provider:'build',model:'alpha',thinkingLevel:'low'},writer:{provider:'shared',model:'beta'}};
+  await writeFile(path.join(repo,'.pi/skill-models.json'),JSON.stringify(shared));
+  await writeFile(path.join(repo,'.gitignore'),'.pi/skill-models.local.json\n');
+  await writeFile(path.join(repo,'.pi/skill-models.local.json'),JSON.stringify({writer:{provider:'local',model:'gamma',thinkingLevel:'high'}}));
+  git(repo,'add','.'); git(repo,'commit','-m','configure roles');
+  const code = `process.stdin.resume(); console.log(JSON.stringify({type:'message_end',message:{role:'assistant',stopReason:'stop',content:[{type:'text',text:JSON.stringify([process.env.PI_SPRINT_WORKER,...process.argv.slice(1)])}]}}));`;
+  const {results} = await run(repo,createWorker(model,args => [process.execPath,['-e',code,'--',...args]]));
+  for (const [i,expected] of [['build','alpha','low'],['local','gamma','high']].entries()) {
+    const args:string[] = JSON.parse(results[i].workerReport!);
+    assert.equal(args[0],'1'); assert.ok(!args.includes('--no-extensions'));
+    assert.deepEqual(['--provider','--model','--thinking'].map(k=>args[args.indexOf(k)+1]),expected);
+  }
+});
+
 for (const [label, override, error] of [
   ['missing role', {role:undefined}, /Incomplete handoff/],
   ['unknown role', {role:'missing'}, /skill contract/],
@@ -65,8 +104,15 @@ for (const [label, override, error] of [
 });
 test('overlapping ownership serializes; unexpected writes fail and are preserved', async t => {
   const repo = await fixture(t, [task('a',['src']),task('b',['src/main'])]);
-  const { results } = await run(repo, async (_, cwd) => { await writeFile(path.join(cwd,'unexpected'),'keep'); return 'claimed success'; });
-  assert.equal(results.length,1); assert.equal(results[0].status,'failed'); assert.deepEqual(results[0].outsideScope,['unexpected']); assert.equal(await readFile(path.join(results[0].checkout,'unexpected'),'utf8'),'keep');
+  const { results, report } = await run(repo, async (_, cwd) => { await writeFile(path.join(cwd,'unexpected'),'keep'); return 'claimed success'; });
+  assert.equal(results.length,1);
+  const [r] = results;
+  assert.equal(r.status,'failed');
+  assert.equal(r.workerReport,'claimed success');
+  assert.deepEqual(r.observed,{changed:['unexpected'],outsideScope:['unexpected'],head:r.base});
+  assert.match(r.diagnostics.join('\n'),/outside assigned paths/);
+  assert.deepEqual(JSON.parse(await readFile(report,'utf8')), results);
+  assert.equal(await readFile(path.join(r.checkout,'unexpected'),'utf8'),'keep');
 });
 test('local task list needs no stored approval metadata', async t => {
   const repo = await fixture(t,[task('a')],m => delete m.approval);
@@ -119,7 +165,7 @@ test('plain issue dispatches two real worker checkouts without any manifest', as
   const get:Request=async (_,ep)=>ep.endsWith('/42')?issueFixture('- [ ] Write a\n- [ ] Write b'):{permission:'write'};
   const p=await inspectSprint(repo,'42',undefined,get);
   const r=await runBatch(repo,'42',new AbortController().signal,async(t,cwd)=>{await writeFile(path.join(cwd,t.id),'ok');return 'ok';},get,p.digest,[task('a'),task('b')]);
-  assert.deepEqual(r.results.map(t=>[t.status,t.changed]),[['returned',['a']],['returned',['b']]]);
+  assert.deepEqual(r.results.map(t=>[t.status,t.observed?.changed]),[['returned',['a']],['returned',['b']]]);
 });
 
 test('GitHub adapter refuses ambiguous, wrong-repo, untrusted and unavailable records', async () => {
@@ -135,6 +181,16 @@ test('GitHub adapter refuses ambiguous, wrong-repo, untrusted and unavailable re
   await assert.rejects(githubManifest('.','42',origin,undefined,async () => {throw Error('gh authentication failed');}),/authentication failed/);
 });
 
+test('an explicitly configured timeout terminates the child and preserves partial work', async t => {
+  const repo = await fixture(t,[task('a')]);
+  const worker = createWorker(model, () => [process.execPath,['-e',"require('node:fs').writeFileSync('a','partial');setInterval(()=>{},1000)"]],80);
+  const {results:[r]} = await run(repo,worker);
+  assert.equal(r.status,'failed');
+  assert.equal(r.workerReport,null);
+  assert.match(r.diagnostics.join('\n'),/Worker timed out/);
+  assert.deepEqual(r.observed?.changed,['a']);
+});
+
 test('cancellation terminates a real child and preserves partial work', async t => {
   const repo = await fixture(t,[task('a')]); const controller = new AbortController();
   const worker = createWorker(model, () => [process.execPath,['-e',"require('node:fs').writeFileSync('a','partial');setInterval(()=>{},1000)"]],10000);
@@ -142,5 +198,8 @@ test('cancellation terminates a real child and preserves partial work', async t 
     const poll = setInterval(async () => {try { await readFile(path.join(cwd,'a')); controller.abort(); } catch {}},30);
     try { return await worker(task,cwd,signal); } finally {clearInterval(poll);}
   },controller.signal);
-  assert.equal(results[0].status,'cancelled'); assert.deepEqual(results[0].changed,['a']);
+  assert.equal(results[0].status,'cancelled');
+  assert.equal(results[0].workerReport,null);
+  assert.match(results[0].diagnostics.join('\n'),/Cancelled/);
+  assert.deepEqual(results[0].observed?.changed,['a']);
 });

@@ -37,6 +37,8 @@ For both backends, each worker needs a role naming exactly one committed `.pi/sk
 
 List dependencies before dependents. After gates and integration, team-lead records `status: integrated` plus the full `commit` SHA on the task; the dispatcher verifies it is reachable from the new baseline. A worker report alone does not unblock a dependency. Commit filesystem updates. Set top-level `executionState` to `blocked` or `awaiting-acceptance` to stop. GitHub issues already using an explicit fenced `pi-sprint` JSON block retain this scheduler. Legacy approval fields are unnecessary; the extension fingerprints the selected task definitions when started and rejects changes during continuation.
 
+When the parent checkout has a `.pi/skill-models.json` or `.pi/skill-models.local.json`, a role-specific entry overrides `default`; if neither exists, the worker uses the sprint model. `thinkingLevel` is optional. Local entries replace shared entries by role. Invalid selected entries stop the batch before launch. Projects without either file use the sprint model. Children load extensions normally, but `PI_SPRINT_WORKER=1` suppresses sprint registration inside them.
+
 ## Pass direction to team-lead
 
 ```text
@@ -54,8 +56,8 @@ The live panel shows the sprint target, execution phase, worker IDs, model, elap
 ## Operation and recovery
 
 - Each batch starts from a clean, committed Git baseline. Check disk headroom for two detached worktrees. Workers inherit local permissions: worktrees are not a sandbox. Use trusted repos and tasks. Shared services, migrations and deployments are not worker assignments.
-- Results identify the base, checkout, requested verification, report and actual changed/out-of-scope paths. `returned` is not a passing gate. Review changes, verify their integration and retire each exact checkout using the [worktree lifecycle](../../instructions/TEAM-ORCHESTRATION.md#when-workers-use-git-worktrees). Never delete unresolved changes.
-- Default execution continues past progress reports. `/sprint --once <target>` requests one batch. `/sprint-stop` pauses; `/sprint-resume` rechecks the same target in the same session. Human input interrupts automatic work. Timeouts, failures and cancellation preserve partial work rather than retrying it. Repeated tool-free turns and bounded handoff turns limit inference costs.
+- Results identify the base, checkout and requested verification. `workerReport` is the worker's account, `diagnostics` are extension errors or policy findings, and `observed` holds Git-inspected changed and out-of-scope paths and HEAD. A null observation means Git inspection was unavailable, not that no changes were made. `returned` is not a passing gate. Review changes, verify their integration and retire each exact checkout using the [worktree lifecycle](../../instructions/TEAM-ORCHESTRATION.md#when-workers-use-git-worktrees). Never delete unresolved changes.
+- Default execution continues past progress reports. `/sprint --once <target>` requests one batch. `/sprint-stop` pauses; `/sprint-resume` rechecks the same target in the same session. Human input interrupts automatic work. Workers have no default execution timeout; explicit cancellation terminates them. If a caller opts into a timeout, timeout, failure and cancellation preserve partial work rather than retrying it. Repeated tool-free turns and bounded handoff turns limit inference costs.
 - A local lock and retained checkout check prevent additional batches accumulating for one parent. After a crash inspect processes, `git worktree list`, reports and partial work before removing any stale lock. There is no distributed lock across operators or machines.
 
 For development, run `npm ci` and `npm run typecheck` in this directory. Pi loads the TypeScript sources directly; no build is needed. Run `npm test` from this directory for offline fixture tests with real Git worktrees. No inference or GitHub writes are required.
