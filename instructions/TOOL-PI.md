@@ -161,7 +161,7 @@ Keep the first version conservative. Prefer narrow, repository-specific instruct
 
 Install all three:
 
-- `.pi/prompts/pm-agent.md` — converts a PRD/spec into an audited sprint issue/file.
+- `.pi/prompts/pm-agent.md` — follows PM intake: a brainstorm or PRD-only request stops at discovery or the document; a request to create a sprint plan produces an implementation sprint issue/file without a PRD prerequisite.
 - `.pi/prompts/team-lead.md` — executes an approved sprint through worker skills and quality gates.
 - `.pi/prompts/pull-request.md` — prepares, opens, refreshes, and cumulatively reviews a pull request through `.agents/skills/pr-agent/SKILL.md`.
 

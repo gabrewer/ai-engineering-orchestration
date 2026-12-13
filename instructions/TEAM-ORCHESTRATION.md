@@ -64,7 +64,8 @@ The generated `pm-agent` handles intake; use the [PM worker contract](agents/pm.
 | Input | PM action |
 |---|---|
 | Raw idea or disputed behavior | Use discovery for a raw idea. For a reported mismatch, compare the observed behavior with the accepted brief and subsequent human decisions. If intent is still unclear, ask the one question that distinguishes a defect from a change request. |
-| Approved brief or confirmed narrow defect | Proceed to planning. For a defect, the agreed expected result, observed result, and reproduction evidence can serve as the brief; do not require a separate PRD. |
+| Brainstorm or PRD request only | Explore the idea or deliver the requested PRD for review, then stop. Do not draft a sprint plan, create or update a sprint issue, or automatically hand off to sprint planning. |
+| Request to create a sprint plan or sprint issue | Create the implementation sprint in the configured backend once scope is clear enough. Use the request, any available brief, and relevant repository evidence. A PRD and separate PRD approval are not prerequisites. For a defect, the agreed expected result, observed result, and evidence can serve as the brief. Ask only when a material decision prevents a usable plan. An explicitly local or unpublished draft stays local. Creation does not authorize execution. |
 | Existing sprint for the same outcome | Continue the existing draft or present it for approval. If already approved and executable, return its issue or path and the `team-lead` entry point; do not duplicate, reapprove, or start it. |
 
 ### Planning Authority and Execution Authority
@@ -462,7 +463,7 @@ These rules apply only to temporary task checkouts created for this coordinator.
 
 This phase is **interactive**. When intent is unsettled, use the [brainstorm skill](../.agents/skills/brainstorm/SKILL.md) through the active tool's discovery entry point. When an authoritative brief already exists, start there rather than requiring another discovery session.
 
-Once the user approves the plan, `pm-agent` checks the repository before creating sprint artifacts:
+When the user asks to create a sprint, follow the intake rules above. Before creating implementation or branch artifacts, `pm-agent` checks the repository as applicable:
 
 - A local git repo exists — if not, offer to `git init`
 - The current branch is not `main` or `master` — if it is, create the feature branch now (the name is known at this point)
@@ -478,14 +479,14 @@ Once the user approves the plan, `pm-agent` checks the repository before creatin
    - Web app: `dotnet build` exits 0, frontend `bun run build` exits 0, Playwright snapshot confirms a key element is present on the page
    - API: curl returning expected status code and response shape
 
-### After approval
+### Create the sprint and record execution approval separately
 
-Once the user approves the plan:
+When requested, create or reuse the authoritative implementation sprint in the configured backend and present it for review. Do not wait for separate PRD approval. Record any later execution approval on the same sprint, following the execution entry point's rules.
 
-- Create a **feature branch** locally
+- Create a **feature branch** locally when repository setup requires it
 - Read the persisted **state backend** from the repo-level agent instructions. Do not prompt again when it is configured; if the marker is absent, complete the one-time repository setup and persist it before proceeding.
 - Create a **plan document** at `/docs/plans/<feature-name>.md` only if the plan is a durable deliverable.
-- Record approval on the authoritative sprint/epic in the configured backend. Reuse the planning record rather than creating a second sprint:
+- Create or reuse the authoritative sprint/epic in the configured backend. Reuse the planning record rather than creating a second sprint:
   - **GitHub Issues mode:** use the epic issue with tasks grouped into second-level headers with emoji.
   - **Filesystem mode:** use `docs/sprints/<sprint-id>.md` with the same structure.
   - Include a Contract Impact Check before the task board.

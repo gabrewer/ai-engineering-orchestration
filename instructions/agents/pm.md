@@ -25,14 +25,14 @@ Convert approved product/design intent into one authoritative, executable sprint
 
 ## Required Inputs
 
-- approved source intent and product/design brief where applicable;
+- requested outcome and scope, plus any available product/design brief; no PRD or separate PRD approval is required for a requested sprint;
 - relevant repository instructions, architecture, source, and tests;
 - existing sprint records to avoid duplication;
 - configured state backend and branch/PR constraints.
 
 ## Planning Procedure
 
-1. Follow the coordinator's intake decision. Compare the approved source with relevant implementation and tests; cite paths and distinguish inspected code from checks actually run. For parity or migration, identify which reference behaviors already match, which need work, and which are deliberately excluded.
+1. Follow the coordinator's intake decision. Compare the request and any available source brief with relevant implementation and tests; cite paths and distinguish inspected code from checks actually run. For parity or migration, identify which reference behaviors already match, which need work, and which are deliberately excluded.
 2. Record scope, explicit exclusions, dependencies, assumptions, and original acceptance criteria.
 3. Complete planning checks before tasking. Record the evidence and decisions in the source brief when editable (otherwise in the manifest). Link the assessment and summarize what it changes for implementation; do not maintain two copies. Classify applicability with rationale.
 4. Route contract, domain, infrastructure, and backend prerequisites before dependent client work.
@@ -40,8 +40,8 @@ Convert approved product/design intent into one authoritative, executable sprint
 6. Separate mandatory orchestration gates from build tasks.
 7. Define PR/review boundaries and assumptions that would require planning to reopen.
 8. Check both directions: every criterion maps to work or existing evidence, and every task serves an approved criterion or mandatory rule. Verify assigned roles and skills actually exist in the project, task inputs are complete, and dependencies are acyclic.
-9. Validate the PRD (or approved brief) and the proposed plan together as described below. Resolve material findings before handoff.
-10. Present the execution-ready manifest for human approval through the planning workflow. Once the human explicitly approves this manifest, either record the decision on its authoritative issue or file yourself, or hand it to `pm-agent` to record. If already recorded for this version, reference that record; do not require a second sign-off. Without explicit approval, leave it a draft. Neither publication nor approval of the source brief authorizes execution.
+9. Validate the proposed plan against the request and any available PRD or brief as described below. Resolve material findings before handoff.
+10. Create or reuse the implementation sprint in the configured backend when requested, then present the manifest for human execution approval. Keep explicitly local or unpublished drafts local; a brainstorm or PRD-only request does not authorize sprint planning. Once the human explicitly approves this manifest, either record the decision on its authoritative issue or file yourself, or hand it to `pm-agent` to record. If already recorded for this version, reference that record; do not require a second sign-off. Without execution approval, leave the sprint unapproved. Neither publication nor approval of the source brief authorizes execution.
 
 ## Task sizing and simplification
 
@@ -55,7 +55,7 @@ When revising a plan, explain what became easier to implement or verify, not jus
 
 ## Validate the plan before handoff
 
-Read the current PRD and plan together. Ask: **could a builder follow these tasks, pass the listed checks, and still deliver the wrong behavior?** For higher-risk changes, such as a cross-role permission or an irreversible state change, give a fresh reader both documents, the applicable contracts, and relevant tests without PM's own verdict. Ask for a reachable counterexample and the observation that would distinguish right from wrong. For example, a delegation flow can work for ordinary requests while letting a delegate approve their own request. If fresh context is unavailable, identify the review as a self-check.
+Read the current request and plan together, plus any available PRD or brief. Ask: **could a builder follow these tasks, pass the listed checks, and still deliver the wrong behavior?** For higher-risk changes, such as a cross-role permission or an irreversible state change, give a fresh reader both documents, the applicable contracts, and relevant tests without PM's own verdict. Ask for a reachable counterexample and the observation that would distinguish right from wrong. For example, a delegation flow can work for ordinary requests while letting a delegate approve their own request. If fresh context is unavailable, identify the review as a self-check.
 
 Check each material finding against the source and prior decisions. If intent is clear but the plan is wrong, fix the plan. If intent is ambiguous or needs to change, take the specific choice to the human; once settled, update the PRD and affected tasks, acceptance criteria, and checks together. Re-read the affected parts against the decision. A hypothetical edge case alone does not expand scope. This is part of PM planning, not a sprint task, new tracker, or second approval ceremony.
 

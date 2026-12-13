@@ -88,7 +88,7 @@ When they say yes, produce a clean, practical product requirements document. Use
 
 ### Hand off one product brief
 
-When saving the PRD, use the project's existing design location and naming convention. Search for the same outcome first: refine its existing PRD rather than creating a competing brief. If the request delivers something the earlier PRD explicitly excluded, propose a linked follow-on rather than silently changing the approved scope. Hand the brief and open decisions to `product-designer`; permission to draft a PRD is not sprint approval.
+When saving the PRD, use the project's existing design location and naming convention. Search for the same outcome first: refine its existing PRD rather than creating a competing brief. If the request delivers something the earlier PRD explicitly excluded, propose a linked follow-on rather than silently changing the approved scope. Present the brief and open decisions to the user, then stop. Brainstorming or creating a PRD does not authorize drafting a sprint plan, creating or updating a sprint issue, or handing off automatically to sprint planning. Use the planning entry point when the user separately requests a sprint plan.
 
 ## Your rules
 
