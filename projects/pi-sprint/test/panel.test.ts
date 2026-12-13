@@ -19,9 +19,17 @@ for(const mode of ['tui','rpc']) test(`${mode}: live worker rows, safe details a
     assert.match(h.lines()!.join('\n'),/Running read/); assert.equal(h.lines()![0].includes('\ue0b0'),mode==='tui');
     h.cmd('plain'); assert.doesNotMatch(h.lines()!.join('\n'),/\x1b/);
     h.cmd('hide'); assert.equal(h.lines(),undefined);
-    h.event({type:'worker',id:'one',status:'returned',activity:'Returned',result:{...result('one'),checkout:'path',report:'\x1b[31munsafe\nreport'}});
+    h.event({type:'worker',id:'one',status:'returned',activity:'Returned',result:{...result('one'),checkout:'path',workerReport:'\x1b[31munsafe\nreport'}});
     h.event({type:'result',report:'batch.json'}); assert.equal(h.lines(),undefined);
-    h.cmd('show'); h.cmd('details'); assert.match(h.lines()!.join('\n'),/Worktree: path/); assert.match(h.lines()!.join('\n'),/Report: unsafe report/);
+    h.cmd('show'); h.cmd('details'); assert.match(h.lines()!.join('\n'),/Worktree: path/); assert.match(h.lines()!.join('\n'),/Worker reported: unsafe report/);
+    h.event({type:'worker',id:'one',status:'failed',activity:'Inspection failed',result:{
+      ...result('one','failed'),workerReport:'The check passed.',observed:null,diagnostics:['Git inspection failed.'],
+    }});
+    const details=h.lines()!.join('\n');
+    assert.match(details,/Worker reported: The check passed/);
+    assert.match(details,/Extension observed: Changed paths and HEAD unknown/);
+    assert.match(details,/Extension diagnostic: Git inspection failed/);
+    assert.doesNotMatch(details,/0 changed/);
     h.event({type:'stop',status:'blocked',reason:'Needs human input'}); assert.equal(h.lines(),undefined); h.cmd('show'); assert.match(h.lines()!.join('\n'),/Needs human input/);
     h.cmd('clear'); h.event({type:'worker',id:'late',status:'running',activity:'late'}); assert.equal(h.lines(),undefined);
     h.start(); assert.doesNotMatch(h.lines()!.join('\n'),/late/);

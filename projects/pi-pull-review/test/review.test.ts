@@ -1,6 +1,6 @@
 import test, {type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp, rm} from 'node:fs/promises';
+import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {SessionManager, type ExtensionAPI} from '@earendil-works/pi-coding-agent';
@@ -16,12 +16,12 @@ async function fixture(t:TestContext) {
   type Callback=(...args:any[])=>any;
   const commands:Record<string,Callback>={},events:Record<string,Callback>={},tools:Record<string,Callback>={};
   const queue:string[]=[], reports:{content:string;trigger:boolean}[]=[], notices:string[]=[];
-  const pi={registerCommand:(n:string,c:{handler:Callback})=>commands[n]=c.handler,
+  const pi={getCommands:()=>[{name:'pull-request',source:'prompt',sourceInfo:{scope:'project'}}],registerCommand:(n:string,c:{handler:Callback})=>commands[n]=c.handler,
     registerTool:(c:{name:string;execute:Callback})=>tools[c.name]=c.execute,
     on:(n:string,f:Callback)=>events[n]=f,appendEntry:(k:string,v:unknown)=>sm.appendCustomEntry(k,v),
     sendUserMessage:(s:string,o:{expandPromptTemplates:boolean})=>{assert.equal(o.expandPromptTemplates,true);queue.push(s);}};
   const load=()=>install(pi as unknown as ExtensionAPI);
-  const ctx=()=>({sessionManager:sm,isIdle:()=>true,ui:{notify:(s:string)=>notices.push(s)},
+  const ctx=()=>({cwd:dir,sessionManager:sm,isIdle:()=>true,ui:{notify:(s:string)=>notices.push(s)},
     newSession:async (o:{parentSession:string;setup:Callback;withSession:Callback})=>{
       if(cancel)return {cancelled:true};
       sm=SessionManager.create(dir,dir);sm.newSession({parentSession:o.parentSession});load();await o.setup(sm);
@@ -34,11 +34,12 @@ async function fixture(t:TestContext) {
   const dispatch=async()=>{const s=queue.shift()!;assert.ok(s); const [name,arg]=s.slice(1).split(' ');await commands[name](arg,ctx());};
   const call=(n:string,args:unknown)=>tools[n]('',args,undefined,undefined,ctx());
   const start=()=>call('start_pr_review',brief);
-  const finish=(headSha=brief.headSha)=>call('finish_pr_review',{headSha,verdict:'CHANGES NEEDED',report:'Missing fixture'});
-  return {origin,start,finish,settle,dispatch,queue,reports,sm:()=>sm,cancel:(v:boolean)=>{cancel=v;},notices,say};
+  const finish=()=>call('finish_pr_review',{verdict:'CHANGES NEEDED',report:'Missing fixture'});
+  const input=(text:string,source='interactive')=>events.input({text,source},ctx());
+  return {origin,start,finish,settle,dispatch,input,queue,reports,sm:()=>sm,cancel:(v:boolean)=>{cancel=v;},notices,say};
 }
 test('published PR goes to fresh interactive context, then resumes the exact origin after review',async t=>{
-  const h=await fixture(t);assert.equal((await h.start()).terminate,true);
+  const h=await fixture(t);h.input('/pull-request 42');assert.equal((await h.start()).terminate,true);
   assert.equal(h.sm().getSessionFile(),h.origin);assert.equal(h.queue.length,0);
   h.settle();await h.dispatch();const review=h.sm();assert.equal(review.getHeader()?.parentSession,h.origin);
   assert.equal(review.getCwd(),SessionManager.open(h.origin).getCwd());
@@ -46,10 +47,33 @@ test('published PR goes to fresh interactive context, then resumes the exact ori
   for(const ref of [brief.prUrl,brief.headSha,brief.baseSha,brief.reviewerSkill,brief.references[0]])assert.ok(input.includes(ref));
   assert.doesNotMatch(input,/parent-only|\/pull-request/);
   h.say('Focus on the regression fixture');h.settle();assert.deepEqual(h.queue,[]);assert.equal(h.sm(),review);
-  await assert.rejects(h.start(),/already active/);await assert.rejects(h.finish('0'.repeat(40)),/assigned PR head/);
+  await assert.rejects(h.start(),/already active/); // The reviewer need not echo a SHA to submit findings.
   await h.finish();assert.equal(h.sm(),review);h.settle();await h.dispatch();
   assert.equal(h.sm().getSessionFile(),h.origin);assert.equal(h.reports.length,1);assert.equal(h.reports[0].trigger,true);
   for(const term of ['AFTER review',brief.headSha,'CHANGES NEEDED','Missing fixture','Re-read the remote PR head'])assert.ok(h.reports[0].content.includes(term));
+});
+for (const mode of ['standalone','extension replay','previous turn','lookalike','redirected']) test(mode+' review returns findings without a parent turn',async t=>{
+  const h=await fixture(t); // Even this fixture's saved history already mentions /pull-request.
+  if(mode==='extension replay') h.input('/pull-request 42','extension');
+  if(mode==='previous turn'){h.input('/pull-request 42');h.settle();}
+  if(mode==='lookalike') h.input('/pull-request-extra');
+  if(mode==='redirected') h.input('/pull-request 42');
+  await h.start();
+  if(mode==='redirected') h.input('Just show me the findings.');
+  h.settle();await h.dispatch();await h.finish();h.settle();await h.dispatch();
+  assert.equal(h.sm().getSessionFile(),h.origin);assert.equal(h.reports.length,1);
+  assert.equal(h.reports[0].trigger,false);assert.match(h.reports[0].content,/Missing fixture/);
+  assert.doesNotMatch(h.reports[0].content,/Resume \/pull-request AFTER review|Follow project posting/);
+});
+test('required model pin is written only to the child; mismatched model cannot submit',async t=>{
+  const h=await fixture(t), dir=join(h.sm().getCwd(),'.pi');await mkdir(dir);
+  const model={provider:'test',model:'required',thinkingLevel:'high'};
+  await writeFile(join(dir,'skill-models.json'),JSON.stringify({reviewer:model}));
+  await h.start();h.settle();await h.dispatch();
+  const entry=h.sm().getBranch().find(e=>e.type==='custom' && e.customType==='skill-model-pin');
+  assert.deepEqual(entry?.type==='custom' && entry.data,model);
+  assert.ok(!SessionManager.open(h.origin).getBranch().some(e=>e.type==='custom' && e.customType==='skill-model-pin'));
+  await assert.rejects(h.finish(),/configured reviewer model is not active/);
 });
 test('aborted or cancelled handoffs do not switch or claim success; cancelled return is retryable',async t=>{
   const h=await fixture(t);await h.start();h.settle(true);assert.equal(h.queue.length,0);

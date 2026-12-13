@@ -32,7 +32,7 @@ Implement approved client behavior and presentation against established product/
 1. Read the design, API contract, existing primitives, and tests before editing.
 2. Identify every required render and interaction state.
 3. Reuse semantic project primitives and established styling patterns.
-4. Implement data flow through approved typed APIs; do not invent server behavior.
+4. Implement data flow through approved typed APIs; do not invent server behavior. Prove the primary user outcome through the narrowest credible path as soon as it is runnable; fix failures there before expanding implementation or verification scope.
 5. Preserve keyboard, focus, labels, errors, announcements, responsive behavior, and non-pointer operation when required by repository standards and the manifest.
 6. Run focused tests, lint/type checks, and build commands.
 7. Add assigned runtime/browser scenarios against the intended stack without replacing required real boundaries with mocks.

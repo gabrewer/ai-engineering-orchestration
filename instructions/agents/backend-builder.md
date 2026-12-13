@@ -31,7 +31,7 @@ Implement approved server-side behavior against established product, domain, API
 
 1. Read the assigned tests and contracts before editing production code.
 2. Trace the smallest implementation path through the owning boundary.
-3. Implement incrementally using existing project patterns and typed contracts.
+3. Implement incrementally using existing project patterns and typed contracts. Prove the primary behavior through the narrowest credible path as soon as it is runnable; fix failures there before expanding implementation or verification scope.
 4. Preserve validation, authorization, ownership, transaction, cancellation, and error semantics required by the task.
 5. Do not hand-edit generated artifacts or bypass approved generation/migration workflows.
 6. Run focused formatting, build, and task tests after meaningful changes.

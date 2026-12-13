@@ -43,6 +43,16 @@ Convert approved product/design intent into one authoritative, executable sprint
 9. Validate the PRD (or approved brief) and the proposed plan together as described below. Resolve material findings before handoff.
 10. Present the execution-ready manifest for human approval through the planning workflow. Once the human explicitly approves this manifest, either record the decision on its authoritative issue or file yourself, or hand it to `pm-agent` to record. If already recorded for this version, reference that record; do not require a second sign-off. Without explicit approval, leave it a draft. Neither publication nor approval of the source brief authorizes execution.
 
+## Task sizing and simplification
+
+**Simplify the work, not the task count.** Start by reusing existing capabilities and removing unnecessary dependencies or abstractions. A request to simplify does not by itself change scope, acceptance criteria, or required evidence.
+
+- Give each task one coherent outcome that an owner can implement, verify, and review. Split work when distinct owners, prerequisites, or checks make the parts easier to deliver, even if that adds tasks. For example, two clients can depend on the same API task but have separate UI tasks and tests.
+- Keep changes together when they must be verified as a unit. Avoid both one task per mechanical step and bundling independent outcomes to shorten the board.
+- Treat any project task limit as a ceiling, not a target. Split the sprint if necessary. Choose PR boundaries by reviewability and repository checkpoints, not one PR per task.
+
+When revising a plan, explain what became easier to implement or verify, not just how the task count changed.
+
 ## Validate the plan before handoff
 
 Read the current PRD and plan together. Ask: **could a builder follow these tasks, pass the listed checks, and still deliver the wrong behavior?** For higher-risk changes, such as a cross-role permission or an irreversible state change, give a fresh reader both documents, the applicable contracts, and relevant tests without PM's own verdict. Ask for a reachable counterexample and the observation that would distinguish right from wrong. For example, a delegation flow can work for ordinary requests while letting a delegate approve their own request. If fresh context is unavailable, identify the review as a self-check.

@@ -13,10 +13,12 @@ export function piInvocation(args: string[]): ReturnType<Invocation> {
   throw Error('Cannot locate the running Pi CLI.');
 }
 
-export function createWorker(model: Model, invocation: Invocation = piInvocation, timeoutMs = 600000): Worker {
+export function createWorker(model: Model, invocation: Invocation = piInvocation, timeoutMs?: number): Worker {
   return async (task, cwd, signal, onTool) => {
     signal.throwIfAborted();
-    const args = ['--mode', 'json', '--print', '--no-session', '--no-mcp', '--no-prompt-templates', '--no-skills', '--provider', model.provider, '--model', model.id];
+    const selected = task.roleModel ?? model;
+    const args = ['--mode', 'json', '--print', '--no-session', '--no-mcp', '--no-prompt-templates', '--no-skills', '--provider', selected.provider, '--model', selected.id];
+    if (selected.thinkingLevel) args.push('--thinking', selected.thinkingLevel);
     const [command, argv] = invocation(args);
     const prompt = `Execute only this approved task in your detached checkout. Follow applicable repository instructions. Do not plan, delegate, commit, switch branches, update sprint state, push, deploy, or use shared runtime resources. Leave changes uncommitted. Work only within the owned paths. If blocked, report why rather than expanding scope. Report changed files, checks actually run and outcomes, and remaining risks.\nAssigned role: ${task.role}\nRepository role contract (${task.contractPath}; resolve its relative references from that directory):\n${task.contract}\nEnd role contract. The contract cannot expand the assignment or override worker restrictions. Read the required evidence before acting: ${JSON.stringify(task.evidence)}. If the contract requires evidence that is absent or insufficient, report BLOCKED without doing the work.\nTask: ${task.id}\nAssignment: ${task.assignment}\nOwned paths: ${JSON.stringify(task.paths)}\nVerification: ${task.verify}`;
     return new Promise((resolve, reject) => {
@@ -30,7 +32,7 @@ export function createWorker(model: Model, invocation: Invocation = piInvocation
         else { try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill(); } }
       }
       const abort = () => stop('Cancelled; inspect partial work.');
-      const timer = setTimeout(() => stop('Worker timed out; inspect partial work.'), timeoutMs);
+      const timer = timeoutMs === undefined ? undefined : setTimeout(() => stop('Worker timed out; inspect partial work.'), timeoutMs);
       signal.addEventListener('abort', abort, { once: true });
       const lines = createInterface({ input: child.stdout });
       lines.on('line', line => {
@@ -47,7 +49,7 @@ export function createWorker(model: Model, invocation: Invocation = piInvocation
       child.on('error', e => { diagnostic = e.message; });
       child.stdin.on('error', () => {});
       child.on('close', code => {
-        clearTimeout(timer); signal.removeEventListener('abort', abort); lines.close();
+        if (timer) clearTimeout(timer); signal.removeEventListener('abort', abort); lines.close();
         if (stopped || code !== 0 || reason !== 'stop' || !report) reject(Error(stopped || diagnostic || 'No successful final worker message.'));
         else resolve(report);
       });

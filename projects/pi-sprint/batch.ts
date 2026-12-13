@@ -109,7 +109,28 @@ export async function runBatch(cwd: string, manifest: string, signal: AbortSigna
   if (state !== 'running' || (expectedDigest && digest !== expectedDigest)) throw Error('Sprint stopped or approved plan changed; not dispatching.');
   if (!tasks.length) throw Error('No ready tasks. Nothing dispatched.');
   signal.throwIfAborted();
-  const prepared = await Promise.all(tasks.map(task => prepareHandoff(repo, base, task)));
+  // Optional project convention. Read local overrides from the parent, not the detached checkout.
+  const maps = await Promise.all(['skill-models.json', 'skill-models.local.json'].map(async name => {
+    try {
+      const value = JSON.parse(await readFile(path.join(repo, '.pi', name), 'utf8'));
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error(`Invalid .pi/${name}`);
+      return value as Record<string, {provider:string; model:string; thinkingLevel?:string}>;
+    } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw e; }
+  }));
+  const configured = maps.some(Boolean), roles = { ...maps[0], ...maps[1] };
+  const prepared = await Promise.all(tasks.map(async task => {
+    const handoff = await prepareHandoff(repo, base, task);
+    if (configured) {
+      const entry = Object.hasOwn(roles, task.role) ? roles[task.role] : roles.default;
+      if (entry !== undefined) {
+        if (typeof entry?.provider !== 'string' || !entry.provider.trim() || typeof entry.model !== 'string' || !entry.model.trim()
+          || (entry.thinkingLevel !== undefined && !['off','minimal','low','medium','high','xhigh','max'].includes(entry.thinkingLevel)))
+          throw Error(`Invalid skill model for ${task.role}${task.role !== 'default' && !Object.hasOwn(roles, task.role) ? ' via default' : ''}.`);
+        handoff.roleModel = { provider:entry.provider, id:entry.model, thinkingLevel:entry.thinkingLevel };
+      }
+    }
+    return handoff;
+  }));
   const key = createHash('sha256').update(repo).digest('hex').slice(0, 24);
   const root = path.join(await realpath(tmpdir()), `pi-sprint-${key}`);
   await mkdir(root, { recursive: true, mode: 0o700 });
@@ -122,24 +143,31 @@ export async function runBatch(cwd: string, manifest: string, signal: AbortSigna
     signal.throwIfAborted();
     const dir = await mkdtemp(path.join(root, 'batch-'));
     update?.({type:'batch'});
-    for(const t of tasks) update?.({type:'worker',id:t.id,status:'queued',activity:t.assignment});
+    for(const t of prepared) update?.({type:'worker',id:t.id,status:'queued',activity:t.assignment,model:t.roleModel && `${t.roleModel.provider}/${t.roleModel.id}`});
     const results = await Promise.all(prepared.map(async task => {
       const progress=(status: string,activity: string,result?: WorkerResult)=>update?.({type:'worker',id:task.id,status,activity,result});
       const checkout = path.join(dir, task.id);
-      const r: WorkerResult = { task: task.id, role: task.role, contractPath: task.contractPath, evidence: task.evidence, base, checkout, status: 'failed', verificationRequested: task.verify, report: '', changed: [], outsideScope: [] };
+      const r: WorkerResult = { task: task.id, role: task.role, contractPath: task.contractPath, evidence: task.evidence, base, checkout, status: 'failed', verificationRequested: task.verify, workerReport: null, diagnostics: [], observed: null };
       try {
         signal.throwIfAborted();
         progress('preparing','Creating isolated checkout');
         await git(repo, 'worktree', 'add', '--detach', checkout, base);
         progress('running',task.assignment);
-        try { r.report = await worker(task, checkout, signal, tool=>progress('running',`Running ${tool}`)); r.status = 'returned'; }
-        catch (e) { r.report = e instanceof Error ? e.message : String(e); r.status = signal.aborted ? 'cancelled' : 'failed'; }
+        try { r.workerReport = await worker(task, checkout, signal, tool=>progress('running',`Running ${tool}`)); r.status = 'returned'; }
+        catch (e) { r.diagnostics.push(e instanceof Error ? e.message : String(e)); r.status = signal.aborted ? 'cancelled' : 'failed'; }
         const files = (await git(checkout, 'diff', '--name-only', '--no-renames', '-z', base)) + (await git(checkout, 'ls-files', '--others', '--exclude-standard', '-z'));
-        r.changed = [...new Set(files.split('\0').filter(Boolean))];
-        r.outsideScope = r.changed.filter(p => !task.paths.some(s => contains(s, p)));
-        if (r.outsideScope.length || (await git(checkout, 'rev-parse', 'HEAD')).trim() !== base) { r.status = 'failed'; r.report += '\nOwnership or no-commit rule violated.'; }
-      } catch (e) { r.status = signal.aborted ? 'cancelled' : 'failed'; r.report += '\n' + String(e); }
-      progress(r.status,r.status==='returned'?'Report returned; awaiting parent review':r.report,r);
+        const changed = [...new Set(files.split('\0').filter(Boolean))];
+        const outsideScope = changed.filter(p => !task.paths.some(s => contains(s, p)));
+        const head = (await git(checkout, 'rev-parse', 'HEAD')).trim();
+        r.observed = { changed, outsideScope, head };
+        if (outsideScope.length) r.diagnostics.push('Changes outside assigned paths.');
+        if (head !== base) r.diagnostics.push('Worker HEAD differs from the assigned base.');
+        if (outsideScope.length || head !== base) r.status = 'failed';
+      } catch (e) {
+        r.status = signal.aborted ? 'cancelled' : 'failed';
+        r.diagnostics.push(e instanceof Error ? e.message : String(e));
+      }
+      progress(r.status, r.status === 'returned' ? 'Report returned; awaiting parent review' : `Extension diagnostic: ${r.diagnostics[0] ?? 'See batch results.'}`, r);
       return r;
     }));
     const report = path.join(dir, 'results.json');

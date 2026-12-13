@@ -7,7 +7,10 @@ import { createWorker } from './worker.ts';
 import { assignmentSchema } from './types.ts';
 import { installSprint } from './continuation.ts';
 
+import { sprintWorkerEnv } from './worker-context.ts';
+
 export default function (pi: ExtensionAPI) {
+  if (process.env[sprintWorkerEnv] === '1') return; // Leave other extensions enabled; omit coordinator commands/tools.
   const sprint = installSprint(pi, {
     inspect: inspectSprint, observe: installPanel(pi, truncateToWidth),
     retired: checkRetirement,
