@@ -60,7 +60,7 @@ Copy the shared baseline assets from this repository where the target project do
 - `instructions/AGENT-GENERATION.md`;
 - `instructions/TEAM-ORCHESTRATION.md`;
 - `instructions/agents/`;
-- the [starter `retro` skill](../.agents/skills/retro/SKILL.md), preserving any existing equivalent; and
+- the [starter `retro` skill](../.agents/skills/retro/SKILL.md) and [starter `refresh` skill](../.agents/skills/refresh/SKILL.md), preserving existing equivalents; and
 - the selected tool adapter from `instructions/TOOL-*.md`.
 
 If equivalent files already exist, compare them and preserve project-specific rules. The baseline files define shared contracts; project-specific details belong in the project generation instructions and native tool files.
@@ -168,7 +168,7 @@ prompts, skills, agent files, and tool configuration required by that map. For e
 - preserve the canonical role mission, ownership, boundaries, evidence
   requirements, quality gates, and handoff protocol from
   `instructions/TEAM-ORCHESTRATION.md` and `instructions/agents/`;
-- tailor the retro skill or its existing equivalent in place using the retro section of `instructions/AGENT-GENERATION.md`; retain existing repo-specific guidance;
+- tailor the retro and refresh skills or their existing equivalents in place using their sections in `instructions/AGENT-GENERATION.md`; retain existing repo-specific guidance;
 - keep `pm-agent` as the planning front door and `team-lead` as the execution
   front door;
 - keep `pr-agent` separately invoked for pull-request lifecycle and cumulative review; it must not run automatically from `team-lead`; and
@@ -188,6 +188,7 @@ Record evidence for each check:
   preflight check when available, or the prerequisites for human execution;
 - native tool entry points load and delegate to the intended front doors;
 - the human can invoke the repo's `retro` skill or documented equivalent; confirm discovery and trace one sample correction to its actual local owner and verification command without applying it;
+- the human can invoke the repo's `refresh` skill or documented equivalent (Pi: `/skill:refresh`); trace a stale repository fact and a local orchestration difference to their owners and verification paths without applying changes;
 - generated prompts, skills, and agents are syntactically valid, placed
   according to repository conventions, and preserve the routing and authority
   rules in `instructions/TEAM-ORCHESTRATION.md`;

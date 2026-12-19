@@ -39,7 +39,7 @@ Generated agents must reference project-specific files and commands, must not as
 2. Summarize the discovered project and environment, including assumptions and conflicts.
 3. Propose a compact map of front-door agents, workers, environment tailoring, model assignments, and permissions.
 4. Confirm any material ambiguity with the human.
-5. Generate the active tool's native definitions using the relevant `TOOL-*.md` instructions. Include the [starter `retro` skill](../.agents/skills/retro/SKILL.md) in the initial skill set for every repo, independent of stack and state backend. Use the tool's discoverable skill location or native equivalent. Reuse an existing equivalent rather than installing a competing copy. Document its actual invocation (Pi: `/skill:retro`); it is a human-invoked utility, not a worker or a new release gate.
+5. Generate the active tool's native definitions using the relevant `TOOL-*.md` instructions. Include the [starter `retro` skill](../.agents/skills/retro/SKILL.md) and [starter `refresh` skill](../.agents/skills/refresh/SKILL.md) in the initial skill set for every repo, independent of stack and state backend. Use the tool's discoverable skill location or native equivalent. Reuse an existing equivalent rather than installing a competing copy. Document their actual invocations (Pi: `/skill:retro` and `/skill:refresh`); they are human-invoked utilities, not workers or new release gates.
 6. Generate repository-level routing instructions for `pm-agent` and `team-lead`.
 7. Validate that generated resources use the discovered commands, paths, and environments.
 
@@ -54,6 +54,14 @@ Copying the starter is **scaffolding**, not completion of generation. During fir
 - **Checks:** For each relevant check, name the owning test, lint, hook, or CI path and the exact command from its script, config, or workflow, including the working directory where needed. Distinguish checks that exist from checks that CI actually runs. For a new repo with no suite yet, say so; do not invent a command.
 
 Validate with one read-only example: trace a plausible correction to its evidence, one existing owner, and how the proposed fix would be verified. Resolve paths and command definitions; do not claim the check passed unless it ran. On later setup runs keep repo-authored guidance. If a reference is stale, propose a targeted update rather than replacing the skill with the starter.
+
+## Tailor the starter refresh before finishing setup
+
+Tailor the refresh skill's **Repository context** or enrich its existing equivalent in place. Name the actual project generation inputs, installed shared contracts, native prompts/agents/skills/configuration, and verification paths and commands discovered during generation. Preserve its proposal and approval boundary and existing project-specific guidance.
+
+Refresh compares both current repository evidence and a local copy of the orchestration source. Record a local source path only when supplied by the human and appropriate for that environment; otherwise ask for it when invoked. Do not add fetching, a version registry, or a new state backend.
+
+Validate discovery and document the invocation. Trace one hypothetical stale repository fact and one shared-contract difference to their evidence, owning files, and verification methods without applying either. Distinguish intentional customizations from drift and walkthroughs from executed checks. Later refreshes should make approved targeted edits, not rerun generation over the whole team.
 
 ## Output
 
