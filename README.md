@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/media/orchestration-hero.svg" alt="AI Engineering Orchestration — from intent to verified outcomes" width="100%">
+  <img src="docs/media/orchestration-hero.svg" alt="AI Engineering Orchestration — a journey, not a destination; an ongoing circular engineering loop" width="100%">
 </p>
 
 <h1 align="center">AI Engineering Orchestration</h1>
 
 <p align="center">
-  <strong>From intent to verified outcomes.</strong><br>
+  <strong>A journey, not a destination.</strong><br>
   A practical, human-directed workflow for planning, building, reviewing, and continuously improving software delivery with AI.
 </p>
 
@@ -53,7 +53,7 @@ The guiding idea is straightforward:
 
 ### The retrospective closes the loop
 
-**Delivery is not the end of the engineering process.** The retrospective is how the workflow gets better with each iteration. When an engineer has to correct an assumption, repeat an instruction, or catch a missed check, that is an opportunity to improve how the next session operates instead of relying on someone to make the same correction again.
+**This is a journey, not a destination.** The retrospective is what makes this approach work: each delivery gives us an opportunity to improve how we engineer the next one. When an engineer has to correct an assumption, repeat an instruction, or catch a missed check, that is an opportunity to improve how the next session operates instead of relying on someone to make the same correction again.
 
 Run [`/skill:retro`](.agents/skills/retro/SKILL.md) after a meaningful session or sprint. Review the evidence, identify the cause, and propose a small, durable improvement in the appropriate instruction, skill, test, or check. Apply only human-approved changes and verify them. Those improvements feed back into the next iteration. Retro is human-invoked, not a release gate or an automatic self-modification mechanism.
 
