@@ -4,7 +4,7 @@ This file defines how a generated project-specific team plans and executes work.
 
 > **Trigger phrase**: Say "execute the plan" (or similar) to start the tool's team-lead workflow.
 
-> **AI Tool Setup**: Agent definition format, directory paths, model names, and delegation capabilities vary by AI tool. See the relevant `TOOL-*.md` file in this `instructions/` directory for your tool's specific configuration.
+> **Pi setup:** Pi is the supported harness. See [`TOOL-PI.md`](TOOL-PI.md) for project-local paths, prompt and skill formats, and model configuration.
 
 ---
 
@@ -45,15 +45,15 @@ Once execution is delegated through the `team-lead` front door, that session act
 
 ## Workflow Entry Points
 
-Every tool adapter must present two cohesive delivery front doors and may present the canonical standalone PR front door:
+The Pi setup has two delivery prompts and a separate prompt for pull requests:
 
-- `pm-agent` coordinates product design, PM work, questions, approval, and planning artifacts;
-- `team-lead` coordinates approved-plan execution, workers, quality gates, commits, reporting, and acceptance preparation;
-- `pr-agent`, when installed, is invoked separately to prepare/open/refresh pull requests, perform cumulative base-to-head review, and report human merge readiness.
+- `/pm-agent` coordinates product design, PM work, questions, approval, and planning artifacts;
+- `/team-lead` coordinates approved-plan execution, workers, quality gates, commits, reporting, and acceptance preparation;
+- `/pull-request` invokes `pr-agent` separately to prepare/open/refresh pull requests, perform cumulative base-to-head review, and report human merge readiness.
 
-Use each tool's native representation: Pi prompt templates, Claude Code and GitHub Copilot agent files, and opencode `primary` agents. Internal phases belong in worker skills or subagents rather than requiring the user to understand the worker graph. PR Agent must never run automatically as part of Team Lead, and Team Lead completion must not imply permission to push, create, edit, or merge a pull request. Additional entry points are useful only when they provide a genuinely separate workflow or focused utility; their ownership must not overlap or leave gaps between planning, execution, and cumulative review.
+Use Pi prompt templates for these entry points and worker skills for internal phases. Users should not have to know which specialist runs each phase. PR Agent must never run automatically as part of Team Lead, and Team Lead completion must not imply permission to push, create, edit, or merge a pull request. Additional entry points are useful only when they provide a genuinely separate workflow or focused utility; their ownership must not overlap or leave gaps between planning, execution, and cumulative review.
 
-When a tool supports native agents, the primary/default session must route planning requests to `pm-agent` and execution requests to `team-lead`. It must not imitate, collapse, or bypass these front-door agents. Each adapter must put this routing rule in the tool's always-loaded project instructions as well as defining the agents themselves.
+Record the routing rule in the project's `AGENTS.md`: direct planning to `/pm-agent` and execution to `/team-lead` rather than imitating, collapsing, or bypassing those entry points.
 
 A quick orchestration sanity check is: can a user plan and execute work through the front doors without knowing which internal worker runs each phase?
 
@@ -98,7 +98,7 @@ When a human declines a recommendation or confirms behavior is intentional, reco
 
 ## The Team
 
-Worker behavior is defined once in [`agents/`](agents/README.md) and translated into the active tool's native prompt, skill, instruction, or agent format. Tool adapters define only native paths, delegation mechanics, model selection, and tool permissions; they must not fork the behavioral contract.
+Worker behavior is defined once in [`agents/`](agents/README.md) and adapted into Pi skills. [`TOOL-PI.md`](TOOL-PI.md) defines paths, delegation, model selection, and permissions without changing the behavioral contract.
 
 Every generated worker reads the shared contract in [`agents/README.md`](agents/README.md), its role file, the approved task, and repository instructions. Preserve the role's mission, ownership, non-responsibilities, procedure, scope boundary, evidence, blocking conditions, and handoff when specializing it for a project.
 
@@ -116,7 +116,7 @@ Every generated worker reads the shared contract in [`agents/README.md`](agents/
 | `tester` | [`agents/tester.md`](agents/tester.md) | Reviewed work reaches final risk-based verification |
 | `git-committer` | [`agents/git-committer.md`](agents/git-committer.md) | Review returns `SHIP IT` and task-owned work is ready to commit |
 
-The active adapter may add project-specific framework knowledge or narrower tool access, but must not merge roles merely for convenience. A worker can report that another role is needed; it cannot adopt that role and continue unless team-lead explicitly performs a new handoff.
+Project-specific Pi configuration may add framework knowledge or narrow tool access, but must not merge roles merely for convenience. A worker can report that another role is needed; it cannot adopt that role and continue unless team-lead explicitly performs a new handoff.
 
 ### `pr-agent`
 
@@ -141,7 +141,7 @@ The durable state backend is a **repository-level setup choice**, not a per-plan
 1. **GitHub Issues mode** — use for GitHub-backed planning/tracking, issue comments, and remote team auditability.
 2. **Filesystem mode** — use for local markdown/JSON plans, offline/private tracking, or no GitHub dependency.
 
-Do **not** choose or infer the backend autonomously. Persist the answer in the repo-level agent instruction file (`AGENTS.md` or the harness-equivalent committed context file) using exactly one of these markers:
+Do **not** choose or infer the backend autonomously. Persist the answer in the root `AGENTS.md` using exactly one of these markers:
 
 ```markdown
 **State backend:** github-issues
@@ -261,7 +261,7 @@ Use this structure for a GitHub epic/sprint issue or a filesystem sprint markdow
 
 Agents write stable, searchable updates to the selected state backend.
 
-- **GitHub Issues mode:** post comments to the relevant task/epic issue. Compose long comments in the tool adapter's designated temporary directory, then post them with `gh issue comment <issue> --body-file <file>`. Never commit these temporary files.
+- **GitHub Issues mode:** post comments to the relevant task/epic issue. Compose long comments in `.pi/tmp/`, then post them with `gh issue comment <issue> --body-file <file>`. Never commit these temporary files.
 - **Filesystem mode:** append the same markdown blocks to `docs/sprints/<sprint-id>-build.md`. Write destroy/review/test reports to the paths listed in Filesystem Mode.
 
 Use this format for task progress in either backend:
@@ -301,7 +301,7 @@ The team-lead must run the `git-committer` phase after the review-agent returns 
 
 ### Pull Request Size Checkpoint
 
-Large branches hide security, integration, and review failures. Unless a repository explicitly defines different thresholds in its own instructions, every tool adapter, team-lead prompt, PM/planner prompt, and git-committer must apply these default checkpoints.
+Large branches hide security, integration, and review failures. Unless a repository explicitly defines different thresholds in its own instructions, the Team Lead prompt, PM prompt, and git-committer skill must apply these default checkpoints.
 
 Measure branch growth against the intended pull-request base:
 
@@ -442,7 +442,7 @@ Enter through the active AI tool's `team-lead` prompt or agent. The Team Lead:
 8. Records every durable status transition and report in the selected state backend.
 9. Returns affected work to `pm-agent` only under the Planning Authority and Execution Authority conditions; otherwise resolves implementation details inside the execution loop.
 
-The tool adapter may implement a role as a native subagent, a loaded skill, or a temporary role adopted by the main session. The quality gates and evidence requirements are the same in every case.
+Pi can apply the worker skill in the coordinator session or load it in an isolated worker where configured. The quality gates and evidence requirements are the same in either case.
 
 ---
 
@@ -676,5 +676,5 @@ Trust level is configured by the human and informed by breadcrumb review. Readin
 | Domain model | `docs/domain/<sprint>.md` when durable architecture output is required | Domain Modeler (build loop) |
 | API contract | `docs/api/<sprint>.md` when durable contract docs are required | API Developer (build loop) |
 | Canonical worker contracts | `instructions/agents/*.md` | Orchestration maintainers |
-| Front-door and worker definitions | Tool-specific prompts, skills, instructions, or agent files generated from canonical contracts | Setup (one-time) — see `TOOL-*.md` for format |
+| Front-door and worker definitions | Pi prompts and skills generated from canonical contracts | Setup (one-time) — see [`TOOL-PI.md`](TOOL-PI.md) for format |
 | Diagnostic logs/session state | Tool-specific runtime location, untracked | Active AI tool |

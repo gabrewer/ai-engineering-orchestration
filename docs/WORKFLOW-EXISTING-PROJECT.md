@@ -8,7 +8,7 @@ The project should have:
 
 - documented repository and environment context;
 - project-specific generation instructions;
-- only the required tool adapters, prompts, and skills;
+- only the required Pi prompts, skills, and extensions;
 - a configured state backend;
 - a proven planning workflow; and
 - a controlled path to execution.
@@ -62,21 +62,13 @@ Copy the shared baseline assets from this repository where the target project do
 - `instructions/TEAM-ORCHESTRATION.md`;
 - `instructions/agents/`;
 - the [starter `retro` skill](../.agents/skills/retro/SKILL.md) and [starter `refresh` skill](../.agents/skills/refresh/SKILL.md), preserving existing equivalents; and
-- the selected tool adapter from `instructions/TOOL-*.md`.
+- [`instructions/TOOL-PI.md`](../instructions/TOOL-PI.md).
 
 If equivalent files already exist, compare them and preserve project-specific rules. The baseline files define shared contracts; project-specific details belong in the project generation instructions and native tool files.
 
-### 6. Select and configure the AI tool
+### 6. Prepare Pi
 
-Choose the tool or tools for this project, such as Claude Code, GitHub Copilot, Codex, Pi, or opencode. For each selected tool:
-
-- read the corresponding `TOOL-*.md` adapter;
-- verify the adapter exists, creating one if necessary;
-- install or generate its native project files and entry points;
-- configure model, delegation, permissions, and tool access; and
-- verify that `pm-agent` owns planning, `team-lead` owns execution, and a configured `pr-agent` is separately invoked for pull-request lifecycle and review.
-
-Adapters define native setup and delegation. Shared worker contracts and orchestration gates remain defined by the canonical instructions.
+Read [`TOOL-PI.md`](../instructions/TOOL-PI.md) for project-local paths, model configuration, and the prompt-to-skill layout. Make sure Pi can use an approved model in the target checkout. Use the [quickstart copy map](../README.md#1-copy-the-starter-files) to decide which optional extensions to install. Neither is required for planning.
 
 ### 7. Configure the state backend
 
@@ -85,7 +77,7 @@ During one-time repository setup, the project owner selects:
 - `github-issues` for GitHub-backed planning and auditability; or
 - `filesystem` for local or private planning artifacts.
 
-Persist the choice in `AGENTS.md` (or the harness-equivalent repository context file) as:
+Persist the choice in `AGENTS.md` as:
 
 ```markdown
 **State backend:** github-issues
@@ -155,11 +147,11 @@ Use a prompt like this to generate the team:
 
 ```text
 Generate the project team from `AGENT-GENERATION.md`,
-`instructions/TEAM-ORCHESTRATION.md`, and the selected
-`instructions/TOOL-*.md` adapter. Read the shared worker contracts in
+`instructions/TEAM-ORCHESTRATION.md`, and
+`instructions/TOOL-PI.md`. Read the shared worker contracts in
 `instructions/agents/` before tailoring any role. Before creating or changing native files, show the compact team map requested
 by this workflow. Incorporate available human feedback, then generate the
-prompts, skills, agent files, and tool configuration required by that map. For every generated resource:
+Pi prompts, skills, and tool configuration required by that map. For every generated resource:
 - cite the real repository paths it reads or changes;
 - use exact commands copied from repository configuration or verified by
   discovery (do not invent commands, tools, frameworks, or services);
@@ -207,7 +199,7 @@ changing application code or broadening permissions.
 
 ### 10. Run planning-only mode
 
-Use `pm-agent` to read the selected source of truth and repository context. Planning must:
+Use `/pm-agent` to read the selected source of truth and repository context. Planning must:
 
 - resolve the persisted state backend without another choice prompt;
 - perform the Contract Impact Check;

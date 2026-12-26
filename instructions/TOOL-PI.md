@@ -136,9 +136,9 @@ If no repo-level context file exists, create a short `AGENTS.md` with:
 - Apply the pull-request size checkpoints from `instructions/TEAM-ORCHESTRATION.md`; recommend review before branch scope becomes difficult to audit.
 ```
 
-Include the [shared engineering guidance](ENGINEERING-PHILOSOPHY.md#always-loaded-project-guidance) in the always-loaded project instructions alongside routing. Reuse equivalent local rules and carry relevant decisions into native prompts and isolated workers.
+Include the [shared engineering guidance](ENGINEERING-PHILOSOPHY.md#always-loaded-project-guidance) in the always-loaded project instructions alongside routing. Reuse equivalent local rules and carry relevant decisions into Pi prompts and isolated workers.
 
-Replace the placeholder with the user's choice. If `AGENTS.md` or the harness-equivalent repo context file already exists, add only the missing marker, shared guidance, and Pi orchestration deltas; keep the existing project rules authoritative. If agents were installed previously without a marker, ask once on the next setup/planning run and persist it immediately.
+Replace the placeholder with the user's choice. If `AGENTS.md` already exists, add only the missing marker, shared guidance, and Pi orchestration deltas; keep the existing project rules authoritative. If agents were installed previously without a marker, ask once on the next setup/planning run and persist it immediately.
 
 ### 4. Create worker skills from canonical contracts and project context
 
@@ -311,7 +311,7 @@ The Team Lead reads each required `SKILL.md` before adopting that worker role. P
 
 ## State Backend Rules
 
-Follow `TEAM-ORCHESTRATION.md`: the user chooses GitHub Issues mode or filesystem mode once during repository agent initialization, and setup persists that choice in `AGENTS.md` (or the harness-equivalent committed context file). Do not choose autonomously or request the choice on each run.
+Follow `TEAM-ORCHESTRATION.md`: the user chooses GitHub Issues mode or filesystem mode once during repository agent initialization, and setup persists that choice in `AGENTS.md`. Do not choose autonomously or request the choice on each run.
 
 - **GitHub Issues mode:** post progress and reports as issue comments. Use `.pi/tmp/` for `gh --body-file` drafts and do not commit those drafts.
 - **Filesystem mode:** write progress and reports to `docs/sprints/`, `docs/reviews/`, and `docs/reports/` using the same markdown headings.

@@ -41,7 +41,7 @@ Copy the baseline orchestration assets from this repository into the target proj
 - `instructions/ENGINEERING-PHILOSOPHY.md`;
 - `instructions/TEAM-ORCHESTRATION.md`;
 - `instructions/agents/`;
-- the applicable `instructions/TOOL-*.md` adapter; and
+- [`instructions/TOOL-PI.md`](../instructions/TOOL-PI.md); and
 - the shared skills and supporting templates, including [`.agents/skills/retro/SKILL.md`](../.agents/skills/retro/SKILL.md) and [`.agents/skills/refresh/SKILL.md`](../.agents/skills/refresh/SKILL.md).
 
 These provide templates and canonical contracts. Preserve shared behavior and tailor project-specific files through the generation process.
@@ -58,17 +58,9 @@ Create the application repository and establish its basic conventions:
 
 At this point the repository may be a skeleton. Generate detailed implementation agents once the available project context is recorded.
 
-### 5. Choose the AI tool and configure its adapter
+### 5. Prepare Pi
 
-Select the tool or tools the project will use, such as Claude Code, GitHub Copilot, Codex, Pi, or opencode. For each selected tool:
-
-- read its `TOOL-*.md` adapter instructions;
-- install or generate its native project files and entry points;
-- configure the required model, delegation, permissions, and tool access;
-- add the tool's always-loaded project instructions; and
-- verify that `pm-agent` owns planning, `team-lead` owns execution, and a configured `pr-agent` is separately invoked for pull-request lifecycle and review.
-
-If the selected tool has no adapter, add one before generating project agents. Tool adapters define native setup and delegation; shared worker behavior and orchestration remain defined by the canonical instructions.
+Read [`TOOL-PI.md`](../instructions/TOOL-PI.md) for project-local paths, model configuration, and the prompt-to-skill layout. Make sure Pi can use an approved model in the target checkout. Use the [quickstart copy map](../README.md#1-copy-the-starter-files) to decide which optional extensions to install. Neither is required for planning.
 
 ### 6. Choose the state backend
 
@@ -77,7 +69,7 @@ During one-time repository setup, the project owner selects one durable state ba
 - `github-issues` for GitHub-backed planning and auditability; or
 - `filesystem` for local or private planning artifacts.
 
-Persist the choice in `AGENTS.md` (or the harness-equivalent repository context file) using:
+Persist the choice in `AGENTS.md` using:
 
 ```markdown
 **State backend:** github-issues
@@ -143,11 +135,11 @@ Use a prompt like this to generate the team:
 
 ```text
 Generate the project team from the PRD, repository context,
-`AGENT-GENERATION.md`, `instructions/TEAM-ORCHESTRATION.md`, and the selected
-`instructions/TOOL-*.md` adapter. Read the shared worker contracts in
+`AGENT-GENERATION.md`, `instructions/TEAM-ORCHESTRATION.md`, and
+`instructions/TOOL-PI.md`. Read the shared worker contracts in
 `instructions/agents/` before tailoring any role. Before creating or changing
 native files, show the compact team map requested by this workflow. Incorporate
-available human feedback, then generate the prompts, skills, agent files, and
+available human feedback, then generate the Pi prompts, skills, and
 tool configuration required by that map. For every resource:
 - use real paths and commands already present in the repository, or clearly
   label a path/command as planned for this new project;
@@ -168,7 +160,7 @@ tool configuration required by that map. For every resource:
 - use permissions appropriate to its mission and project workflow.
 
 Do not modify application code or unrelated project behavior. If the PRD,
-repository, or adapter is ambiguous or contradictory, stop and ask a focused
+repository, or Pi setup guide is ambiguous or contradictory, stop and ask a focused
 question rather than inventing behavior.
 ```
 
@@ -196,7 +188,7 @@ behavior to make validation pass.
 
 ### 9. Run planning mode
 
-Use `pm-agent` to read the PRD and repository context, ask questions where necessary, and create the authoritative first sprint in the configured backend.
+Use `/pm-agent` to read the PRD and repository context, ask questions where necessary, and create the authoritative first sprint in the configured backend.
 
 Planning should produce:
 
@@ -215,7 +207,7 @@ Build execution begins after the sprint manifest is approved.
 
 ### 11. Execute the approved plan
 
-Invoke `team-lead` with the approved sprint. It coordinates the applicable workers, build gates, adversarial review, independent review, commit gate, and final testing according to `TEAM-ORCHESTRATION.md`.
+Invoke `/team-lead` with the approved sprint. It coordinates the applicable workers, build gates, adversarial review, independent review, commit gate, and final testing according to `TEAM-ORCHESTRATION.md`.
 
 Unattended or multi-sprint execution follows the initial planning and execution loop once its evidence supports that operating mode.
 
