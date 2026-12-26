@@ -4,6 +4,9 @@
 .agentloop/state-*.json
 .agentloop/pi-sessions/
 
+# Node.js dependencies
+node_modules/
+
 # Visual Studio workspace state
 .vs/
 *.code-workspace

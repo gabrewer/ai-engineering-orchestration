@@ -21,6 +21,11 @@ function latest<T>(ctx: ExtensionContext,key:string): T | undefined {
 }
 async function saved(file:string|undefined) {return !!file && (await stat(file).catch(()=>undefined))?.isFile();}
 const done=(text:string)=>({content:[{type:'text' as const,text}],details:{},terminate:true});
+const cleanVerdict=/^(?:SHIP(?: IT)?!?|PASS)$/i;
+function hasCoverageSection(report:string) {
+  const [,section]=report.split(/^## Review coverage[ \t]*\r?$/im,2);
+  return Boolean(section?.split(/^(?:#{1,6}[ \t]+|Verdict:)/m,1)[0]?.trim());
+}
 
 export default function install(pi:ExtensionAPI) {
   // A tool only requests navigation. A one-shot command performs it after the turn settles.
@@ -52,7 +57,11 @@ export default function install(pi:ExtensionAPI) {
   pi.on('before_agent_start',(event,ctx)=>{
     if(event.messageType!=='user') workflowSession=undefined;
     if (!latest(ctx,sourceKey)) return;
-    return {systemPrompt:event.systemPrompt+'\nYou are the independent PR reviewer, not the publisher. Use the assigned repository reviewer skill and required reviewer model routing. If unavailable, report INCOMPLETE; never substitute the default reviewer. Inspect the published revisions, not the implementation conversation or prior verdicts. Stay in this checkout. Do not publish, edit files, switch branches, create worktrees or launch another reviewer. Do not attribute dirty-checkout tests to a committed SHA. Ask questions here when needed. When done, call finish_pr_review with the repository verdict and complete report (including verification and unchecked items).'};
+    return {systemPrompt:event.systemPrompt+`
+You are the independent PR reviewer, not the publisher. Use the assigned repository reviewer skill and required model routing. If unavailable, report INCOMPLETE; never substitute the default reviewer.
+Inspect the whole published diff and approved requirements, including human decisions. Trace materially affected paths into unchanged consumers, data/tool boundaries and real continuation inputs where applicable. Form first-hand findings before consulting prior verdicts; then reconcile existing findings and preserve scoped deferrals. Do not stop at the first blocker.
+Stay in this checkout. Do not publish, edit files, switch branches, create worktrees or launch another reviewer. Do not attribute dirty-checkout tests to a committed SHA. Ask questions here when needed.
+Call finish_pr_review with one verdict and the full report, including a populated ## Review coverage section with affected workflows, callers/boundaries inspected, evidence and unchecked scope. Uninspected material paths prevent a clean verdict. Report established blockers even if other coverage is incomplete.`};
   });
   pi.registerTool({name:'finish_pr_review',label:'Return independent review',description:'Return the complete review of the specified revision to its originating /pull-request workflow.',
     parameters:Type.Object({verdict:Type.String({minLength:1}),report:Type.String({minLength:1})}),
@@ -63,7 +72,10 @@ export default function install(pi:ExtensionAPI) {
       if(request.pin && (ctx.model?.provider!==request.pin.provider || ctx.model?.id!==request.pin.model ||
           (request.pin.thinkingLevel!==undefined && pi.getThinkingLevel()!==request.pin.thinkingLevel)))
         throw Error('The configured reviewer model is not active. Do not accept this review; resume the origin and retry.');
-      pi.appendEntry(resultKey,{verdict,report});
+      const incomplete=cleanVerdict.test(verdict.trim()) && !hasCoverageSection(report);
+      pi.appendEntry(resultKey,incomplete
+        ? {verdict:'INCOMPLETE',report:'The reviewer did not include a populated Review coverage section.\n\n'+report}
+        : {verdict,report});
       next={session:ctx.sessionManager.getSessionId(),token:randomUUID()};
       return done('Review submitted; returning to the original session.');
     }});
@@ -94,7 +106,7 @@ export default function install(pi:ExtensionAPI) {
         if(original.sessionManager.getSessionId()!==request.session) return original.ui.notify('Origin identity changed. No review continuation started.','warning');
         const resume=request.resumeWorkflow===true;
         const instruction=resume
-          ? 'Resume /pull-request AFTER review; do not repeat publication. Re-read the remote PR head before posting. If it moved, review the new revision in fresh context or report stale/incomplete. Follow project posting and UAT rules.'
+          ? 'Resume /pull-request AFTER review; do not repeat publication. Re-read the remote PR head before posting. If it moved, review the new revision in fresh context or report stale/incomplete. Do not accept a clean verdict if the report leaves material scope unchecked. Follow project posting and UAT rules.'
           : 'Findings only. No publication or follow-up action is authorized by this return.';
         await original.sendMessage({customType:'pr-review-result',display:true,details:{reviewSession},content:
           `Independent review returned for ${request.brief.prUrl} (base ${request.brief.baseSha}, head ${request.brief.headSha}). ${instruction}\n\nVerdict: ${result.verdict}\n${result.report}`},{triggerTurn:resume});
