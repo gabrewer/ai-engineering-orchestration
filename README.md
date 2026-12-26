@@ -154,7 +154,7 @@ When you're ready to go further, the components remain distinct:
 
 Read each component's setup requirements and authority boundaries before use. The tools do not silently upgrade planning, review, or model output into approval.
 
-## gabCode: The workflow and the workspace
+## The workflow and the workspace
 
 I am also building [**gabCode**](https://github.com/gabrewer/gabCode), a **worktree-first, console-centric developer workspace** for CLI coding harnesses and parallel work. gabCode explores the **developer environment**; this repository explores the **engineering workflow**.
 
