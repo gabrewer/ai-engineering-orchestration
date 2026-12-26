@@ -72,6 +72,8 @@ Both files must name `TEAM-ORCHESTRATION.md` and `CLAUDE.md` in their read-first
 
 The generated `pm-agent` must record scope, exclusions, acceptance criteria, dependencies, applicability classifications, required specialist phases, and verification expectations in the approved sprint manifest. The generated `team-lead` must consume that manifest as the planning handoff contract, perform only an execution-readiness preflight, and avoid repeating PM analysis or adding speculative work. It returns an affected task to planning only under the canonical conditions in `TEAM-ORCHESTRATION.md`.
 
+Include the [shared engineering guidance](ENGINEERING-PHILOSOPHY.md#always-loaded-project-guidance) in the always-loaded project instructions alongside routing. Reuse equivalent local rules and carry relevant decisions into native prompts and isolated workers.
+
 Add this routing rule to the repository's always-loaded `CLAUDE.md`:
 
 ```markdown

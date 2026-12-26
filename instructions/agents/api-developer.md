@@ -35,7 +35,7 @@ Define and, when assigned, implement stable service/API boundaries that express 
 2. Define caller identity, authorization, validation, ownership, and rejection behavior.
 3. Specify request/response/message types, route or destination, success semantics, stable errors, and correlation behavior.
 4. Define source-side bounds, cancellation, timeout, retry, and idempotency semantics where the approved workflow requires them.
-5. Check backward and wire compatibility and identify required client updates.
+5. Check backward and wire compatibility and identify required client updates. Prefer a compatible addition over a coordinated rollout when existing consumers can safely ignore it and the contract still holds.
 6. Implement only when assigned, following repository conventions and keeping contracts typed.
 7. Produce contract tests for assigned boundary work or hand precise cases to test-writer.
 8. Report AppHost/service-discovery or runtime wiring implications rather than silently adding unplanned infrastructure.

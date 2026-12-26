@@ -58,6 +58,7 @@ Record enough baseline information to distinguish orchestration changes from pre
 Copy the shared baseline assets from this repository where the target project does not already provide an equivalent:
 
 - `instructions/AGENT-GENERATION.md`;
+- `instructions/ENGINEERING-PHILOSOPHY.md`;
 - `instructions/TEAM-ORCHESTRATION.md`;
 - `instructions/agents/`;
 - the [starter `retro` skill](../.agents/skills/retro/SKILL.md) and [starter `refresh` skill](../.agents/skills/refresh/SKILL.md), preserving existing equivalents; and
@@ -107,6 +108,7 @@ Review this existing repository and create or refine AGENT-GENERATION.md.
 
 Read these orchestration references first:
 - @instructions/AGENT-GENERATION.md — what agent generation must accomplish
+- @instructions/ENGINEERING-PHILOSOPHY.md — shared judgment for the generated team
 - @instructions/TEAM-ORCHESTRATION.md — the shared planning and execution workflow
 - @instructions/TOOL-PI.md — the Pi-specific setup and native project files
 
@@ -165,6 +167,9 @@ prompts, skills, agent files, and tool configuration required by that map. For e
   conventions;
 - preserve existing prompts, skills, agents, and behavior unless a change is
   required; describe each changed behavior and why;
+- reconcile the always-loaded guidance from `instructions/ENGINEERING-PHILOSOPHY.md`
+  with existing project rules, preserving equivalent guidance; trace it through native roles using the
+  generation walkthrough in `instructions/AGENT-GENERATION.md`;
 - preserve the canonical role mission, ownership, boundaries, evidence
   requirements, quality gates, and handoff protocol from
   `instructions/TEAM-ORCHESTRATION.md` and `instructions/agents/`;

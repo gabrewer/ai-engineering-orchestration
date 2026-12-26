@@ -109,6 +109,7 @@ For project setup, start with:
 - [`docs/WORKFLOW-NEW-PROJECT.md`](docs/WORKFLOW-NEW-PROJECT.md) — add the orchestration system to a new project
 - [`docs/WORKFLOW-EXISTING-PROJECT.md`](docs/WORKFLOW-EXISTING-PROJECT.md) — add it safely to an existing project
 - [`instructions/AGENT-GENERATION.md`](instructions/AGENT-GENERATION.md) — generate project-tailored agents
+- [`instructions/ENGINEERING-PHILOSOPHY.md`](instructions/ENGINEERING-PHILOSOPHY.md) — shared judgment for generated teams
 - [`retro`](.agents/skills/retro/SKILL.md) — a starter skill for turning session corrections into verified process improvements (Pi: `/skill:retro`)
 - [`refresh`](.agents/skills/refresh/SKILL.md) — compare an already-configured repo with current project evidence and a local orchestration copy, then approve targeted instruction updates (Pi: `/skill:refresh`)
 - [`instructions/TEAM-ORCHESTRATION.md`](instructions/TEAM-ORCHESTRATION.md) — run planning and execution

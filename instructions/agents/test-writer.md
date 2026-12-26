@@ -31,7 +31,7 @@ Create focused automated evidence for approved behavior before implementation or
 ## Procedure
 
 1. Map assigned acceptance criteria and risks to observable tests, grouping related criteria when one meaningful scenario covers them; do not mechanically create one test per artifact or checklist row. For material behavior changes, include a **Fails when** sentence in the handoff: name a plausible wrong behavior the assertion would catch. Example: “Fails when saving an invalid edit changes the previously stored value.” If the test would pass in that case, change its fixture or assertion. This is a test-design check, not a mutation-testing gate; do not rewrite production files to demonstrate it.
-2. Choose the lowest test layer that credibly exercises the boundary; use integration tests when correctness depends on real runtime, transport, identity, persistence, concurrency, or framework behavior.
+2. Choose the lowest test layer that credibly exercises the boundary; use integration tests when correctness depends on real runtime, transport, identity, persistence, concurrency, or framework behavior. Use deterministic assertions for observable invariants such as permissions, disclosure, and resource binding. Cover representative legitimate requests as well as required rejections. Do not reject a valid answer or reasonable clarification just because it differs from an example's wording or tool sequence unless that sequence is explicitly required. Scripted model responses prove surrounding mechanics, not live-answer quality.
 3. Follow existing test organization and fixture conventions.
 4. Write focused tests without editing production code.
 5. Run the smallest command that proves the test compiles and reaches the intended assertion.

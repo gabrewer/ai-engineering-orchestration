@@ -40,10 +40,18 @@ Generated agents must reference project-specific files and commands, must not as
 3. Propose a compact map of front-door agents, workers, environment tailoring, model assignments, and permissions.
 4. Confirm any material ambiguity with the human.
 5. Generate the active tool's native definitions using the relevant `TOOL-*.md` instructions. Include the [starter `retro` skill](../.agents/skills/retro/SKILL.md) and [starter `refresh` skill](../.agents/skills/refresh/SKILL.md) in the initial skill set for every repo, independent of stack and state backend. Use the tool's discoverable skill location or native equivalent. Reuse an existing equivalent rather than installing a competing copy. Document their actual invocations (Pi: `/skill:retro` and `/skill:refresh`); they are human-invoked utilities, not workers or new release gates.
-6. Generate repository-level routing instructions for `pm-agent` and `team-lead`.
-7. Validate that generated resources use the discovered commands, paths, and environments.
+6. Generate repository-level routing instructions for `pm-agent` and `team-lead`, including the development-agent guidance below.
+7. Validate that generated resources use the discovered commands, paths, and environments, and carry that guidance through the applicable roles.
 
 The generated resources are project configuration. This file and the canonical worker contracts remain the source of truth for generation behavior; `TEAM-ORCHESTRATION.md` remains the source of truth for planning and execution behavior.
+
+## Carry the engineering philosophy into the generated project
+
+For new and existing projects, adapt the [always-loaded guidance](ENGINEERING-PHILOSOPHY.md#always-loaded-project-guidance) into the target's `AGENTS.md` or harness equivalent. Include the guidance itself, not just a link. Keep one shared owner per context, covering all development-agent work, including research, writing, and support. This does not change application AI policy.
+
+Apply the same judgment to generation. Reuse existing instructions; don't add rules for hypothetical problems or impose conventions from another stack. Tailor only the relevant decisions from the [philosophy](ENGINEERING-PHILOSOPHY.md) and canonical role contracts into native agents, skills, and prompts. Preserve those decisions when a worker runs in isolation. Avoid duplicating policy, adding checklists, or creating approval steps. On existing projects, keep equivalent guidance and intentional customizations. Propose targeted changes to conflicting or redundant rules in their owning files; resolve material conflicts with the human before editing.
+
+During generation validation, trace the ordinary outcome and a consequential failure from design through testing. Check that valid alternatives survive handoffs, a required protection still holds, and an optional improvement doesn't become a release condition. Adapt the example to the project. This checks instruction consistency, not live-agent behavior.
 
 ## Tailor the starter retro before finishing setup
 

@@ -38,6 +38,7 @@ The orchestration system should not invent the product vision by default.
 Copy the baseline orchestration assets from this repository into the target project. At minimum, copy:
 
 - `instructions/AGENT-GENERATION.md`;
+- `instructions/ENGINEERING-PHILOSOPHY.md`;
 - `instructions/TEAM-ORCHESTRATION.md`;
 - `instructions/agents/`;
 - the applicable `instructions/TOOL-*.md` adapter; and
@@ -100,6 +101,7 @@ project.
 
 Read these orchestration references first:
 - @instructions/AGENT-GENERATION.md — what agent generation must accomplish
+- @instructions/ENGINEERING-PHILOSOPHY.md — shared judgment for the generated team
 - @instructions/TEAM-ORCHESTRATION.md — the shared planning and execution workflow
 - @instructions/TOOL-PI.md — the Pi-specific setup and native project files
 
@@ -153,6 +155,9 @@ tool configuration required by that map. For every resource:
   or explicitly approved by the owner; never fill gaps by guessing;
 - follow the repository's naming, placement, formatting, and instruction
   conventions;
+- adapt the always-loaded guidance from `instructions/ENGINEERING-PHILOSOPHY.md`
+  in the project instructions; trace it through native roles using the
+  generation walkthrough in `instructions/AGENT-GENERATION.md`;
 - preserve the canonical role mission, ownership, boundaries, evidence,
   quality gates, and handoff protocol from
   `instructions/TEAM-ORCHESTRATION.md` and `instructions/agents/`;

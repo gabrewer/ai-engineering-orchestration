@@ -34,6 +34,7 @@ Every generated worker must follow these rules.
 - Work only within the assigned role and approved task.
 - Read adjacent code when needed to understand a boundary, but edit only task-authorized files plus the smallest directly required supporting files.
 - Do not perform opportunistic refactors, fix unrelated defects, redesign approved behavior, or absorb another worker's responsibility.
+- Apply the project's engineering philosophy. Reuse what works and prefer compatible, reversible changes. Carry accepted decisions and rationale through handoffs; cite materially new evidence before proposing to reopen them.
 - Report pre-existing or adjacent issues separately. They become blocking only when the changed work relies on them, expands their impact, or cannot satisfy its acceptance criteria without resolving them.
 - Never weaken tests, suppress diagnostics, disable validation, or alter evidence to manufacture a pass.
 
@@ -42,6 +43,7 @@ Every generated worker must follow these rules.
 - Never claim a command ran unless it ran, or that behavior passed unless the observed result proves it. Match the source to the claim: a PRD establishes intent; a handler establishes implementation, not that the deployed route reaches it. Before treating an empty query as evidence that an event never occurred, check what the writer records and for how long. If the source cannot answer the question, narrow the claim or state what remains unknown.
 - Distinguish `PASS`, `FAIL`, `BLOCKED`, and `NOT CHECKED`; include the reason for anything not checked.
 - Cite files, commands, results, and finding identifiers precisely enough for another agent to resume.
+- Distinguish a defect (a violated requirement or credible failure path) from an improvement (a better option for working behavior) or speculation (unverified assumptions). Judge severity by consequence, including the cost of needless complexity. Only defects warrant corrective work as a release condition; required gates and evidence still apply.
 - A synthetic failure sequence shows what happens under the test's assumptions. Before treating it as a blocker, cite the contract those conditions violate or show that the harmful path is reachable in the changed system. Do not present it as an observed incident or as approval of a redesign.
 - Do not treat implementation evidence as human acceptance.
 - Do not close issues, apply final disposition labels, push, or create a pull request unless the role contract and user authorization explicitly allow it.
