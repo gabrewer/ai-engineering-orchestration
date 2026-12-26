@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="270" viewBox="0 0 1120 270" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="296" viewBox="0 0 1120 296" role="img" aria-labelledby="title desc">
 <title id="title">Human-led orchestration workflow</title>
-<desc id="desc">Intent to context to plan, followed by human approval, execution, verification, review, and human acceptance.</desc>
-<rect x="1" y="1" width="1118" height="268" rx="16" fill="#F5F8FB" stroke="#D7E1EC"/>
+<desc id="desc">Intent to context to plan, followed by human approval, execution, verification, review, and human acceptance. A human-invoked retrospective proposes and verifies approved process improvements that feed into the next iteration.</desc>
+<rect x="1" y="1" width="1118" height="294" rx="16" fill="#F5F8FB" stroke="#D7E1EC"/>
 <g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" text-anchor="middle">
 <g fill="#203A55">
 <rect x="28" y="57" width="147" height="72" rx="12"/><rect x="212" y="57" width="147" height="72" rx="12"/><rect x="396" y="57" width="147" height="72" rx="12"/>
@@ -12,8 +12,18 @@
 <g fill="#FFF" font-size="19" font-weight="650"><text x="102" y="88">Intent</text><text x="286" y="88">Context</text><text x="470" y="88">Plan</text><text x="654" y="88">Approve</text><text x="838" y="88">Execute</text><text x="1022" y="88">Verify</text></g>
 <g fill="#D3E4F2" font-size="12"><text x="102" y="108">Desired outcome</text><text x="286" y="108">Repository evidence</text><text x="470" y="108">Reviewable scope</text><text x="654" y="108" fill="#D3F3E7">Human decision</text><text x="838" y="108">Scoped work</text><text x="1022" y="108" fill="#D3F3E7">Tests + findings</text></g>
 <g stroke="#7295B4" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M175 93H212m-7-6 7 6-7 6"/><path d="M359 93H396m-7-6 7 6-7 6"/><path d="M543 93H580m-7-6 7 6-7 6"/><path d="M727 93H764m-7-6 7 6-7 6"/><path d="M911 93H948m-7-6 7 6-7 6"/></g>
-<rect x="345" y="175" width="430" height="54" rx="11" fill="#E2EDF6" stroke="#B5C9DB"/><text x="560" y="197" fill="#24445E" font-size="17" font-weight="700">Separate PR review → human acceptance</text><text x="560" y="216" fill="#4D6980" font-size="12">No automatic merge or implied authorization</text>
-<path d="M1022 129V151H775V176" stroke="#7295B4" stroke-width="2.5" stroke-linecap="round" fill="none" stroke-linejoin="round"/><path d="m769 168 6 8 6-8" stroke="#7295B4" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<text x="560" y="252" fill="#688198" font-size="12">The human retains responsibility for product decisions, approvals, and outcomes.</text>
+<g stroke="#7295B4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M1022 129V151H892V175m-6-7 6 7 6-7"/>
+  <path d="M700 204H625 M632 198L625 204L632 210"/>
+</g>
+<rect x="700" y="175" width="385" height="58" rx="11" fill="#E2EDF6" stroke="#B5C9DB"/>
+<text x="892" y="198" fill="#24445E" font-size="17" font-weight="700">Separate PR review → human acceptance</text>
+<text x="892" y="218" fill="#4D6980" font-size="12">No automatic merge or implied authorization</text>
+<rect x="285" y="175" width="340" height="58" rx="11" fill="#165B57" stroke="#165B57"/>
+<text x="455" y="198" fill="#FFFFFF" font-size="19" font-weight="700">Retrospective</text>
+<text x="455" y="218" fill="#D3F3E7" font-size="12">Learn → propose → approve → verify</text>
+<g fill="none" stroke="#165B57" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M285 204H102V129m-6 7 6-7 6 7"/></g>
+<text x="174" y="225" fill="#165B57" font-size="12" font-weight="650">Improve the next iteration</text>
+<text x="560" y="266" fill="#4D6980" font-size="13">Human-directed feedback loop · Retro improves the process; it is not a release gate.</text>
 </g>
 </svg>
