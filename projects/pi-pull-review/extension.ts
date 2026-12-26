@@ -23,8 +23,21 @@ async function saved(file:string|undefined) {return !!file && (await stat(file).
 const done=(text:string)=>({content:[{type:'text' as const,text}],details:{},terminate:true});
 const cleanVerdict=/^(?:SHIP(?: IT)?!?|PASS)$/i;
 function hasCoverageSection(report:string) {
-  const [,section]=report.split(/^## Review coverage[ \t]*\r?$/im,2);
-  return Boolean(section?.split(/^(?:#{1,6}[ \t]+|Verdict:)/m,1)[0]?.trim());
+  let inCoverage=false;
+  for(const raw of report.split(/\r?\n/)) {
+    const line=raw.trim();
+    if(!inCoverage) {
+      inCoverage=/^## Review coverage$/i.test(line);
+      continue;
+    }
+    // A peer or parent heading ends coverage. Subheadings organize evidence but aren't evidence themselves.
+    if(/^#{1,2}(?:\s|$)/.test(line)) break;
+    if(/^#{3,6}(?:\s|$)/.test(line)) continue;
+    const text=line.replace(/[*_`~]/g,'').replace(/^[-+>\s]+/,'');
+    if(/^verdict\s*:/i.test(text)) break;
+    if(/[\p{L}\p{N}]/u.test(text) && !cleanVerdict.test(text.trim())) return true;
+  }
+  return false;
 }
 
 export default function install(pi:ExtensionAPI) {
