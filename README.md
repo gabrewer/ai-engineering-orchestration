@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/orchestration-hero.svg" alt="AI Engineering Orchestration — a journey, not a destination; an approved task graph with retrospective feedback" width="100%">
+  <img src="docs/media/orchestration-hero.svg" alt="AI Engineering Orchestration — a journey, not a destination; a team lead coordinating agents and quality gates with retrospective feedback" width="100%">
 </p>
 
 <h1 align="center">AI Engineering Orchestration</h1>
@@ -34,12 +34,14 @@ This is an approach I am exploring and evolving as the technology changes. I wan
 ## Orchestration is a graph, not a pipeline
 
 <p align="center">
-  <img src="docs/media/orchestration-flow.svg" alt="An example approved dependency graph: the team lead schedules ready tasks, manages verification and integration, and returns material changes to planning. Retrospectives feed improvements back into future work." width="100%">
+  <img src="docs/media/orchestration-flow.svg" alt="The orchestration graph: the team lead coordinates specialists, builders, validation, adversarial testing, review, commits and final testing; findings drive remediation and retrospectives improve future work." width="100%">
 </p>
 
 The PM defines the work as a graph of tasks and dependencies in the sprint manifest. Once a human approves that plan, the team lead decides how to traverse it: which tasks are ready, which can safely run in parallel, how to route specialized workers, and how to respond to evidence and failures. It respects the approved dependencies, scope and required gates. Material changes go back to planning for approval; independent tasks need not wait for unrelated work.
 
-The task graph is acyclic. The learning process around it is not. The diagram illustrates one possible graph, not a prescribed sequence of steps or a claim that the system automatically rewrites its plan.
+There are two related graphs: the **approved task dependency graph** tells the team lead what work is ready, while the **orchestration graph** determines which specialist, builder, or quality gate to invoke and how to respond to its result. For example, a failed build returns to its builder; the reviewer evaluates destroyer findings, and actionable findings return to the appropriate worker. A material change requires a return to planning. A successful review leads to a scoped commit, and final verification and an acceptance handoff follow. The exact roles and their applicability are tailored to the project.
+
+The task dependencies are acyclic. The orchestration and learning processes can revisit work. The diagram shows the actual role relationships and feedback, not a prescribed sequence for every task.
 
 | Responsibility | What it produces | Who owns the decision |
 | --- | --- | --- |
