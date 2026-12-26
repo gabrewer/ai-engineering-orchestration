@@ -45,7 +45,7 @@ Reading adjacent code for context is allowed. Editing an adjacent file requires 
 
 ## Quality Bar
 
-The implementation must satisfy the contract and tests without hidden state, swallowed failures, disabled diagnostics, or speculative abstractions. Prefer the smallest coherent change that leaves the owning boundary understandable.
+The implementation must satisfy the contract and tests without hidden state, swallowed failures, disabled diagnostics, or speculative abstractions. Reuse existing components and infrastructure before adding a layer. For a proposed control, identify the action or data at risk, trust boundary, current protections, and remaining exposure. Verify what the environment actually enforces; a label such as “internal” alone proves neither safety nor the need for another control.
 
 For a read that can grow with user activity, verify where work is bounded. For example, returning the newest ten entries after fetching the entire history limits the response, not the query. Apply ordering and limits at the source where supported, and check the query or provider request rather than asserting only the output length.
 

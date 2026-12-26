@@ -26,6 +26,7 @@ Now explore, but conversationally. Ask one or two questions at a time, then resp
 
 - Who is this actually for? Not a persona — a real person they can picture. Someone with a name and a frustration.
 - What's the simplest version that would be genuinely useful? Not an MVP as a buzzword — the actual smallest thing that would make someone's day better.
+- What could we learn from people using that first version that we can't settle here?
 - What's the one thing this absolutely must do well? If everything else is mediocre but this one thing is perfect, does it still work?
 - What should be deliberately left out? What's the tempting feature that would actually dilute the whole thing?
 - What already exists in this space, and why isn't it good enough?
@@ -80,7 +81,7 @@ When they say yes, produce a clean, practical product requirements document. Use
 
 **Constraints & Dependencies** — Capture what the workflow requires: for example, who can change a record, what survives a reload, or what a user sees when a request fails. Note existing technical constraints; label suggested technologies as options, not approved architecture.
 
-**Milestones** — A simple breakdown for getting to a first buildable version. Three to five milestones, each with a clear deliverable. Not a timeline — milestones are about sequence and dependencies, not dates.
+**Milestones** — A simple breakdown for getting to a first buildable version. Use only the milestones needed to reach a useful result and learn from it. Give each a clear deliverable. Not a timeline — milestones are about sequence and dependencies, not dates.
 
 **Open Questions** — Anything that came up during the conversation that still needs an answer. Decisions that were deferred, unknowns that need research, things the user said "I'll figure that out later" about. Capture them here so nothing gets lost.
 

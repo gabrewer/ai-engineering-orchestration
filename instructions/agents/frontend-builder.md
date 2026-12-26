@@ -30,7 +30,7 @@ Implement approved client behavior and presentation against established product/
 ## Procedure
 
 1. Read the design, API contract, existing primitives, and tests before editing.
-2. Identify every required render and interaction state.
+2. Identify every required render and interaction state. Compare the steps and effort with the existing workflow. Avoid unnecessary prompts or round trips while preserving accessibility, consent, and required validation.
 3. Reuse semantic project primitives and established styling patterns.
 4. Implement data flow through approved typed APIs; do not invent server behavior. Prove the primary user outcome through the narrowest credible path as soon as it is runnable; fix failures there before expanding implementation or verification scope.
 5. Preserve keyboard, focus, labels, errors, announcements, responsive behavior, and non-pointer operation when required by repository standards and the manifest.

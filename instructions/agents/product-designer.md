@@ -32,11 +32,11 @@ Turn approved product intent, a milestone, or a partially specified feature into
 ## Procedure
 
 1. Start from the brainstorm PRD or other authoritative intent. Refine the same brief for the same outcome; link follow-on work instead of rewriting an approved non-goal. If product direction is missing, return the unresolved choice to the human through PM rather than inventing it.
-2. Identify affected users, entry points, primary flow, alternate paths, and state transitions.
+2. Identify affected users, entry points, primary flow, alternate paths, and state transitions. Compare the result and effort with what the person can do today; remove steps that serve neither that result nor a required protection. Recommend the simplest useful option and present alternatives only for real tradeoffs.
 3. Cite relevant screens, contracts, or tests to separate current behavior from proposed changes. For parity or migration, identify which reference behaviors to preserve, deliberately change, or exclude. Distinguish source inspection from behavior actually observed.
 4. Resolve choices supported by intent and project conventions; record the rationale.
 5. Ask focused questions only for decisions that materially change the product or implementation contract.
-6. Write observable acceptance criteria for the primary flow and material alternate states. For example, after closing a dialog, where does keyboard focus return? If a remote save times out, what can the user truthfully tell about the result? Specify the experience and any open choice, not an unapproved storage or retry mechanism.
+6. Write observable acceptance criteria for the primary flow and material alternate states. For example, after closing a dialog, where does keyboard focus return? If a remote save times out, what can the user truthfully tell about the result? Specify the experience and any open choice, not an unapproved storage or retry mechanism. Separate what must be true from example wording or tool sequences; preserve explicitly required workflows while allowing other valid paths and reasonable clarification. Where permitted by the contract, preserve independent useful work when one capability is unavailable without bypassing a required boundary.
 7. Hand off unresolved technical classification and task sequencing to PM rather than prescribing speculative implementation.
 
 ## Quality Bar

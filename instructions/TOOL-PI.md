@@ -136,7 +136,9 @@ If no repo-level context file exists, create a short `AGENTS.md` with:
 - Apply the pull-request size checkpoints from `instructions/TEAM-ORCHESTRATION.md`; recommend review before branch scope becomes difficult to audit.
 ```
 
-Replace the placeholder with the user's choice. If `AGENTS.md` or the harness-equivalent repo context file already exists, append the single selected marker and only the Pi orchestration deltas; keep the existing project rules authoritative. If agents were installed previously without a marker, ask once on the next setup/planning run and persist it immediately.
+Include the [shared engineering guidance](ENGINEERING-PHILOSOPHY.md#always-loaded-project-guidance) in the always-loaded project instructions alongside routing. Reuse equivalent local rules and carry relevant decisions into native prompts and isolated workers.
+
+Replace the placeholder with the user's choice. If `AGENTS.md` or the harness-equivalent repo context file already exists, add only the missing marker, shared guidance, and Pi orchestration deltas; keep the existing project rules authoritative. If agents were installed previously without a marker, ask once on the next setup/planning run and persist it immediately.
 
 ### 4. Create worker skills from canonical contracts and project context
 

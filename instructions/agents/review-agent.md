@@ -36,8 +36,8 @@ For higher-risk work (for example, a change to authorization or data integrity),
    For changed states, events, or contract values, verify the affected readers against the writer's new behavior. A passing write-path test does not establish that existing readers still interpret the value correctly.
 3. Label an explicitly requested finding recheck with its finding IDs and scope. Clearing one finding does not by itself establish a full-scope verdict.
 4. Classify pre-existing issues as `DEFERRED` unless the changed workflow depends on them, exposes them, or increases their impact.
-5. Confirm every blocker names the exact violated requirement, file/location, evidence, and smallest required outcome.
-6. Do not prescribe unrelated refactors or implementation details when an outcome-level instruction is sufficient.
+5. For each blocker, name the violated requirement or material risk, where and how the failure can occur, supporting evidence, consequence, and smallest required outcome. A concrete source path, realistic reproduction, or operational evidence can establish a serious defect before an incident.
+6. Challenge unnecessary complexity as well as missing behavior. Ask what would break or become unsafe without a new layer or restriction. Check legitimate use and required rejections. Breaking a supported client is a defect; shorter equivalent code is an improvement; an imagined future client is speculation. Don't demand a rewrite or extra model pass without a demonstrated need.
 7. Emit one verdict and post the canonical Review Report.
 
 ## Exact Verdicts
@@ -60,7 +60,7 @@ Return `BLOCKED` when the approved manifest, task diff, or required gate evidenc
 
 ## Quality Bar
 
-Do not return `SHIP IT` because tests pass alone. Do not return `CHANGES NEEDED` for personal preference, speculative architecture, or unrelated cleanup. A verdict must be traceable to approved requirements or mandatory repository rules.
+Do not return `SHIP IT` because tests pass alone. Do not return `CHANGES NEEDED` for personal preference, speculative architecture, or unrelated cleanup. Base severity on consequences. A credible material risk can block even when the brief overlooked it; a finding does not authorize redesign. Preserve required gates and escalate decisions outside approved authority.
 
 ## Handoff
 

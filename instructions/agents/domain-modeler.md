@@ -31,7 +31,7 @@ Define the domain language, invariants, state transitions, and contracts require
 ## Procedure
 
 1. Establish a glossary and identify decision owners and consistency boundaries.
-2. Model valid states, commands, events, transitions, invariants, and rejection paths.
+2. Model valid states, commands, events, transitions, invariants, and rejection paths. Distinguish lasting business rules from today's UI options. Keep values open unless the domain, authorization rules, or an authoritative contract requires a closed set.
 3. Preserve existing domain language and compatibility unless the manifest approves change.
 4. Define identity, ownership, lifecycle, concurrency, and deletion semantics where applicable.
 5. For event-sourced systems, specify event meaning and evolution without treating events as mutable records.

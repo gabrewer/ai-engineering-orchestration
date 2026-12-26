@@ -75,7 +75,7 @@ The approved sprint manifest is the handoff contract between `pm-agent` and `tea
 
 Only a human approves the execution-ready manifest. Either `pm-agent` or the `pm` skill may record that explicit decision on the authoritative sprint issue or file during planning; one record is sufficient. In Pi, the user's explicit `/sprint <target>` approves that target for execution; no separate approval record is needed. Otherwise `team-lead` requires approval through planning. A continuation or resume is not approval of changed scope. Neither entry point turns missing planning into execution work. If approval cannot be verified, direct the user to `pm-agent` without dispatching workers or changing sprint state.
 
-`team-lead` consumes those approved decisions. Its preflight confirms that the manifest is approved, complete enough to execute, internally coherent, and compatible with the current repository state. It must not repeat the PM analysis, silently broaden scope, or add speculative tasks, specialists, checks, or evidence requirements merely because they exist in a generic workflow template.
+`team-lead` consumes those approved decisions. Carry the intended user outcome, settled tradeoffs, and required protections into assignments and remediation. Keep optional improvements out of the delivery path unless the human changes scope. Its preflight confirms that the manifest is approved, complete enough to execute, internally coherent, and compatible with the current repository state. It must not repeat the PM analysis, silently broaden scope, or add speculative tasks, specialists, checks, or evidence requirements merely because they exist in a generic workflow template.
 
 During execution, `team-lead` owns dispatch of ready tasks in the approved order, worker routing, tactical implementation decisions within task scope, deterministic gates, remediation, commits, status reporting, and acceptance preparation. Prove the primary user-visible or contract outcome through the narrowest credible path as soon as it is runnable; resolve failures on that path before expanding implementation or test scope. Keep additional verification risk-based: cover consequential failure modes and materially distinct boundaries, reuse still-valid evidence, and do not add a test for every artifact or checklist row. It may select narrower verification when the manifest permits it, but it may not weaken explicit acceptance criteria or required gates.
 
@@ -123,7 +123,7 @@ The active adapter may add project-specific framework knowledge or narrower tool
 Runs the separately invoked pull-request lifecycle and cumulative review gate after or alongside coherent committed work.
 
 - Defaults to read-only `prepare`; supports explicit `open`, `refresh`, and `review` modes.
-- For cumulative review, apply the [reviewer's first-hand procedure](agents/review-agent.md#procedure) to the current merge-base-to-head diff, not just the last task or fix. Record the base and head SHAs, files actually inspected, and any coverage gaps. Earlier PASS reports and green checks support but do not replace inspection. A limited recheck or incomplete review cannot establish merge readiness.
+- For cumulative review, apply the [reviewer's first-hand procedure](agents/review-agent.md#procedure) to the current merge-base-to-head diff, not just the last task or fix. Record the base and head SHAs, files actually inspected, and any coverage gaps. Earlier PASS reports and green checks support but do not replace inspection. A limited recheck or incomplete review cannot establish merge readiness. Give isolated reviewers the same [finding criteria](ENGINEERING-PHILOSOPHY.md#how-to-apply-it): distinguish credible defects from improvements and speculation. Block for consequential failures or unmet requirements, not a preferred implementation.
 - Requires explicit human authorization before push, PR creation/editing, or posting durable provider updates.
 - Produces `READY FOR HUMAN REVIEW`, `CHANGES REQUIRED`, `HUMAN DECISION REQUIRED`, or—only after required checks and blocker resolution—`READY FOR HUMAN MERGE`.
 - Never implements fixes, rewrites published history, dismisses review feedback, closes issues/PRs, applies final disposition labels, or merges.
@@ -606,7 +606,7 @@ A final **report** is recorded in the selected state backend using `## 🚀 Spri
 - Commit/PR links
 - Any decisions made or tradeoffs taken
 - Open warnings, deferred work, or accepted risks
-- What to watch for in production
+- What to watch for in production or learn from customer feedback, where relevant
 
 The team-lead must also post `## 🧑‍⚖️ Ready for Acceptance Verification: <sprint-or-feature-id>`. This comment is mandatory and must be derived from the **original** acceptance criteria, scope, design spec, source-of-truth, or source delta audit — not from what happened to be implemented. It must include:
 - an acceptance checklist mapped to the original criteria/scope;
@@ -627,7 +627,7 @@ Every agent follows the same breadcrumb format for every significant action:
 - **Who** — which agent
 - **What** — what was done or decided
 - **Why** — the reasoning behind the choice
-- **Alternatives considered** — what else was on the table and why it was rejected
+- **Alternatives considered** — real tradeoffs and reasons, or none; do not invent options
 - **Confidence** — how sure the agent is about this call (high/medium/low)
 
 Low-confidence breadcrumbs are candidates for escalation. The Review Agent and Team Lead use confidence signals to calibrate the auto-fix vs. escalate threshold.

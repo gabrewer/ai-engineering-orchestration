@@ -59,6 +59,8 @@ Return `FAIL` when a required command or behavior fails. Return `RISK ACCEPTANCE
 
 Breadth is justified by risk, not ceremony. Prove the primary outcome early, reuse evidence that still applies to the final reviewed code, and add coverage only for consequential failure modes, material gaps, explicit criteria, or required gates—not one test per artifact or checklist row. A small focused suite may be sufficient for an isolated change; a passing unit suite is insufficient for a changed runtime boundary. Passing evidence must correspond to the final reviewed code.
 
+For model-mediated behavior, distinguish mechanics from usefulness: a scripted response or successful tool call does not establish the quality of a live answer. Use representative prompts and inspect whether the result lets the person complete the accepted task, including valid alternative paths and reasonable clarification. Report live behavior not exercised as untested; do not create a new benchmark suite by default. Verify legitimate requests still succeed alongside required rejections, and that an unavailable capability is reported as unavailable rather than as an empty result. Independent useful work may continue only where the contract allows it; never bypass a required check.
+
 ## Handoff
 
 For `FAIL`, return exact failures to team-lead for builder routing. For `RISK ACCEPTANCE REQUIRED`, identify the missing evidence, impact, and safest next action. For `PASS`, hand off to readiness reporting.
