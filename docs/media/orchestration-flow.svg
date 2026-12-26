@@ -1,46 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="652" viewBox="0 0 1120 652" role="img" aria-labelledby="title desc">
-<title id="title">The AI engineering loop</title>
-<desc id="desc">Clockwise circular workflow: define intent, gather repository context, plan, obtain human approval, execute, verify, conduct separate pull request review and human acceptance, then retrospect and feed approved process improvements into the next iteration. Retro is human-invoked and is not a release gate.</desc>
-<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M1 1L7 4L1 7" fill="none" stroke="#7193AC" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
-<marker id="arrowAccent" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M1 1L7 4L1 7" fill="none" stroke="#187E73" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-<rect x="1" y="1" width="1118" height="650" rx="18" fill="#F5F8FB" stroke="#D7E1EC"/>
-<g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" text-anchor="middle">
-<path d="M661.56 101.23 A374 219 0 0 1 722.81 114.84" stroke="#7193AC" stroke-width="2.6" fill="none" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M876.79 195.60 A374 219 0 0 1 926.91 269.57" stroke="#7193AC" stroke-width="2.6" fill="none" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M928.29 350.13 A374 219 0 0 1 880.71 424.67" stroke="#7193AC" stroke-width="2.6" fill="none" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M736.15 505.19 A374 219 0 0 1 668.74 521.54" stroke="#7193AC" stroke-width="2.6" fill="none" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M456.64 522.47 A374 219 0 0 1 397.19 509.16" stroke="#7193AC" stroke-width="2.6" fill="none" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M243.21 428.40 A374 219 0 0 1 193.09 354.43" stroke="#7193AC" stroke-width="2.6" fill="none" stroke-linecap="round" marker-end="url(#arrow)"/>
-<path d="M191.71 273.87 A374 219 0 0 1 236.44 202.16" stroke="#187E73" stroke-width="2.6" fill="none" stroke-linecap="round" marker-end="url(#arrowAccent)"/>
-<path d="M393.83 115.80 A374 219 0 0 1 454.85 101.83" stroke="#187E73" stroke-width="2.6" fill="none" stroke-linecap="round" marker-end="url(#arrowAccent)"/>
-<rect x="465.00" y="60.00" width="190" height="66" rx="12" fill="#203A55" stroke="#203A55" stroke-width="1"/>
-<text x="560.00" y="89.00" font-size="19" font-weight="700" fill="#FFF">Intent</text>
-<text x="560.00" y="108.00" font-size="13" fill="#D3E4F2">Define the outcome</text>
-<rect x="728.46" y="124.14" width="192" height="66" rx="12" fill="#203A55" stroke="#203A55" stroke-width="1"/>
-<text x="824.46" y="153.14" font-size="19" font-weight="700" fill="#FFF">Context</text>
-<text x="824.46" y="172.14" font-size="13" fill="#D3E4F2">Repository evidence</text>
-<rect x="839.00" y="279.00" width="190" height="66" rx="12" fill="#203A55" stroke="#203A55" stroke-width="1"/>
-<text x="934.00" y="308.00" font-size="19" font-weight="700" fill="#FFF">Plan</text>
-<text x="934.00" y="327.00" font-size="13" fill="#D3E4F2">Reviewable scope</text>
-<rect x="728.46" y="433.86" width="192" height="66" rx="12" fill="#E2EDF6" stroke="#B5C9DB" stroke-width="1"/>
-<text x="824.46" y="462.86" font-size="19" font-weight="700" fill="#24445E">Approve</text>
-<text x="824.46" y="481.86" font-size="13" fill="#4D6980">Human decision</text>
-<rect x="462.00" y="498.00" width="196" height="66" rx="12" fill="#203A55" stroke="#203A55" stroke-width="1"/>
-<text x="560.00" y="527.00" font-size="19" font-weight="700" fill="#FFF">Execute</text>
-<text x="560.00" y="546.00" font-size="13" fill="#D3E4F2">Scoped implementation</text>
-<rect x="200.54" y="433.86" width="190" height="66" rx="12" fill="#203A55" stroke="#203A55" stroke-width="1"/>
-<text x="295.54" y="462.86" font-size="19" font-weight="700" fill="#FFF">Verify</text>
-<text x="295.54" y="481.86" font-size="13" fill="#D3E4F2">Tests + findings</text>
-<rect x="68.00" y="279.00" width="236" height="66" rx="12" fill="#E2EDF6" stroke="#B5C9DB" stroke-width="1"/>
-<text x="186.00" y="308.00" font-size="19" font-weight="700" fill="#24445E">Review &amp; accept</text>
-<text x="186.00" y="327.00" font-size="13" fill="#4D6980">Separate PR + human decision</text>
-<rect x="155.54" y="121.14" width="280" height="72" rx="12" fill="#165B57" stroke="#2AB5A0" stroke-width="2"/>
-<text x="295.54" y="153.14" font-size="19" font-weight="700" fill="#FFF">Retrospective</text>
-<text x="295.54" y="172.14" font-size="13" fill="#D3F3E7">Learn → propose → approve → verify</text>
-
-<text x="560" y="282" fill="#203A55" font-size="35" font-weight="750">The engineering loop</text>
-<text x="560" y="324" fill="#165B57" font-size="23" font-weight="650">Each iteration informs the next.</text>
-<text x="560" y="360" fill="#4D6980" font-size="16">Human-directed decisions, evidence and learning.</text>
-<text x="560" y="608" fill="#4D6980" font-size="13">Retrospective improves the process; it is not a release gate. No automatic merge or implied authorization.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="704" viewBox="0 0 1120 704" role="img" aria-labelledby="title desc">
+<title id="title">Engineering orchestration: an approved task graph and a learning loop</title>
+<desc id="desc">A PM defines a graph, a human approves it, and the team lead traverses it. A shared prerequisite enables two independent tasks; their verified integration enables a dependent task, followed by final verification. A separately invoked retrospective proposes improvements that feed future planning and execution after human approval.</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M1 1L7 4L1 7" stroke="#7193AC" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="feedback" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M1 1L7 4L1 7" stroke="#187E73" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect x="1" y="1" width="1118" height="702" rx="18" fill="#F5F8FB" stroke="#D7E1EC"/>
+<g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+<text x="36" y="33" font-size="13" font-weight="700" fill="#4D6980">PLANNING AND AUTHORITY</text>
+<rect x="36" y="46" width="436" height="66" rx="11" fill="#203A55" stroke="#203A55" stroke-width="1.3"/><text x="254" y="74" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">PM: define the task graph</text><text x="254" y="93" text-anchor="middle" font-size="12" fill="#D3E4F2">Scope, dependencies, criteria and write paths</text>
+<rect x="633" y="46" width="448" height="66" rx="11" fill="#E2EDF6" stroke="#B5C9DB" stroke-width="1.3"/><text x="857" y="74" text-anchor="middle" font-size="18" font-weight="700" fill="#24445E">Human: approve the plan</text><text x="857" y="93" text-anchor="middle" font-size="12" fill="#4D6980">Execution must stay within approved scope</text>
+<path d="M472 79H626" fill="none" stroke="#7193AC" stroke-width="2.6" marker-end="url(#arr)"/>
+<rect x="36" y="141" width="1048" height="322" rx="16" fill="#FFFFFF" stroke="#B5C9DB" stroke-width="1.5"/>
+<path d="M857 112V134" fill="none" stroke="#7193AC" stroke-width="2.6" marker-end="url(#arr)"/>
+<text x="62" y="179" fill="#203A55" font-size="25" font-weight="750">Team lead: traverse the approved graph</text>
+<text x="62" y="204" font-size="14" fill="#4D6980">Example task dependencies · dispatch ready work, route workers, check evidence, remediate failures.</text>
+<g stroke="#7193AC" stroke-width="2.6" fill="none" stroke-linejoin="round" marker-end="url(#arr)">
+<path d="M245 308H278V260H308"/><path d="M245 308H278V358H308"/><path d="M538 260H569V308H600"/><path d="M538 358H569V308H600"/><path d="M788 308H843"/>
 </g>
-</svg>
+<rect x="61" y="275" width="184" height="66" rx="11" fill="#203A55" stroke="#203A55" stroke-width="1.3"/><text x="153" y="303" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Task A</text><text x="153" y="322" text-anchor="middle" font-size="12" fill="#D3E4F2">Shared prerequisite</text>
+<rect x="315" y="227" width="223" height="66" rx="11" fill="#203A55" stroke="#203A55" stroke-width="1.3"/><text x="426.5" y="255" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Task B</text><text x="426.5" y="274" text-anchor="middle" font-size="12" fill="#D3E4F2">Independent work</text>
+<rect x="315" y="325" width="223" height="66" rx="11" fill="#203A55" stroke="#203A55" stroke-width="1.3"/><text x="426.5" y="353" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Task C</text><text x="426.5" y="372" text-anchor="middle" font-size="12" fill="#D3E4F2">Independent work</text>
+<rect x="607" y="275" width="181" height="66" rx="11" fill="#203A55" stroke="#203A55" stroke-width="1.3"/><text x="697.5" y="303" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Task D</text><text x="697.5" y="322" text-anchor="middle" font-size="12" fill="#D3E4F2">Depends on B and C</text>
+<rect x="850" y="275" width="210" height="66" rx="11" fill="#E2EDF6" stroke="#B5C9DB" stroke-width="1.3"/><text x="955" y="303" text-anchor="middle" font-size="18" font-weight="700" fill="#24445E">Final verification</text><text x="955" y="322" text-anchor="middle" font-size="12" fill="#4D6980">Sprint evidence</text>
+<text x="426" y="312" text-anchor="middle" fill="#4D6980" font-size="12" font-weight="600">Parallel if permitted and safe</text>
+<text x="62" y="420" fill="#4D6980" font-size="14">A dependency is satisfied by reviewed, verified integration — not just a completed worker response.</text>
+<text x="62" y="442" fill="#4D6980" font-size="14">Material changes to the graph return to planning; required gates cannot be bypassed.</text>
+<path d="M300 463V506" fill="none" stroke="#7193AC" stroke-width="2.6" marker-end="url(#arr)"/>
+<rect x="36" y="514" width="493" height="66" rx="11" fill="#E2EDF6" stroke="#B5C9DB" stroke-width="1.3"/><text x="282.5" y="542" text-anchor="middle" font-size="18" font-weight="700" fill="#24445E">Human disposition</text><text x="282.5" y="561" text-anchor="middle" font-size="12" fill="#4D6980">Acceptance; separate PR workflow, no automatic merge</text>
+<path d="M788 463V506" fill="none" stroke="#187E73" stroke-dasharray="6 4" stroke-width="2.4" marker-end="url(#feedback)"/>
+<text x="804" y="501" fill="#165B57" font-size="12" font-weight="650">Session evidence</text>
+<rect x="634" y="514" width="447" height="66" rx="11" fill="#165B57" stroke="#2AB5A0" stroke-width="1.3"/><text x="857.5" y="542" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Retrospective (when requested)</text><text x="857.5" y="561" text-anchor="middle" font-size="12" fill="#D3F3E7">Identify cause, propose, approve and verify improvements</text>
+<rect x="314" y="614" width="493" height="58" rx="11" fill="#165B57" stroke="#2AB5A0" stroke-width="1.3"/><text x="560.5" y="638" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Durable process improvements</text><text x="560.5" y="657" text-anchor="middle" font-size="12" fill="#D3F3E7">Instructions · skills · checks · tests</text>
+<g fill="none" stroke="#187E73" stroke-dasharray="6 4" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#feedback)"><path d="M858 580V643H814"/><path d="M314 643H17V79H29"/><path d="M17 188H29"/></g>
+<text x="58" y="689" font-size="13" font-weight="650" fill="#165B57">Approved learning feeds future planning and traversal. A retro is not a release gate.</text>
+</g></svg>
