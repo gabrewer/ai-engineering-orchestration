@@ -34,9 +34,10 @@ async function fixture(t:TestContext) {
   const dispatch=async()=>{const s=queue.shift()!;assert.ok(s); const [name,arg]=s.slice(1).split(' ');await commands[name](arg,ctx());};
   const call=(n:string,args:unknown)=>tools[n]('',args,undefined,undefined,ctx());
   const start=()=>call('start_pr_review',brief);
-  const finish=()=>call('finish_pr_review',{verdict:'CHANGES NEEDED',report:'Missing fixture'});
+  const finish=(verdict='CHANGES NEEDED',report='Missing fixture')=>call('finish_pr_review',{verdict,report});
+  const reviewPrompt=()=>events.before_agent_start({messageType:'user',systemPrompt:''},ctx())?.systemPrompt;
   const input=(text:string,source='interactive')=>events.input({text,source},ctx());
-  return {origin,start,finish,settle,dispatch,input,queue,reports,sm:()=>sm,cancel:(v:boolean)=>{cancel=v;},notices,say};
+  return {origin,start,finish,reviewPrompt,settle,dispatch,input,queue,reports,sm:()=>sm,cancel:(v:boolean)=>{cancel=v;},notices,say};
 }
 test('published PR goes to fresh interactive context, then resumes the exact origin after review',async t=>{
   const h=await fixture(t);h.input('/pull-request 42');assert.equal((await h.start()).terminate,true);
@@ -46,6 +47,8 @@ test('published PR goes to fresh interactive context, then resumes the exact ori
   const input=JSON.stringify(review.buildSessionContext().messages);
   for(const ref of [brief.prUrl,brief.headSha,brief.baseSha,brief.reviewerSkill,brief.references[0]])assert.ok(input.includes(ref));
   assert.doesNotMatch(input,/parent-only|\/pull-request/);
+  assert.match(h.reviewPrompt(),/## Review coverage/);
+  assert.match(h.reviewPrompt(),/unchanged consumers/);
   h.say('Focus on the regression fixture');h.settle();assert.deepEqual(h.queue,[]);assert.equal(h.sm(),review);
   await assert.rejects(h.start(),/already active/); // The reviewer need not echo a SHA to submit findings.
   await h.finish();assert.equal(h.sm(),review);h.settle();await h.dispatch();
@@ -64,6 +67,19 @@ for (const mode of ['standalone','extension replay','previous turn','lookalike',
   assert.equal(h.sm().getSessionFile(),h.origin);assert.equal(h.reports.length,1);
   assert.equal(h.reports[0].trigger,false);assert.match(h.reports[0].content,/Missing fixture/);
   assert.doesNotMatch(h.reports[0].content,/Resume \/pull-request AFTER review|Follow project posting/);
+});
+for(const [scenario,verdict,report,expected] of [
+  ['valid coverage','SHIP IT','## Review coverage\n\n- Inspected the changed route and its existing caller.','SHIP IT'],
+  ['missing coverage','SHIP IT','No findings.','INCOMPLETE'],
+  ['empty coverage','SHIP','## Review coverage\n\n## Findings\nNone.','INCOMPLETE'],
+  ['known blocker','CHANGES NEEDED','A blocker remains; coverage is incomplete.','CHANGES NEEDED'],
+]) test(`review return handles ${scenario}`,async t=>{
+  const h=await fixture(t);
+  await h.start();h.settle();await h.dispatch();
+  await h.finish(verdict,report);h.settle();await h.dispatch();
+  assert.match(h.reports[0].content,new RegExp(`^Verdict: ${expected}$`,'m'));
+  assert.ok(h.reports[0].content.includes(report));
+  if(expected==='INCOMPLETE') assert.match(h.reports[0].content,/did not include a populated Review coverage section/);
 });
 test('required model pin is written only to the child; mismatched model cannot submit',async t=>{
   const h=await fixture(t), dir=join(h.sm().getCwd(),'.pi');await mkdir(dir);

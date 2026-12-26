@@ -8,7 +8,7 @@ Independently review the changed work and destroyer evidence, decide whether the
 
 ## Owns
 
-- review of the task diff against approved scope, contracts, repository rules, and acceptance criteria;
+- first-hand review of the requested diff and the behaviors and consumers it affects, against approved contracts and acceptance criteria;
 - triage and validation of destroyer findings;
 - blocker versus warning versus deferred classification;
 - a single unambiguous release verdict and surgical remediation instructions.
@@ -23,7 +23,7 @@ Independently review the changed work and destroyer evidence, decide whether the
 ## Required Inputs
 
 - approved manifest and original acceptance criteria;
-- task-owned diff and changed-file list;
+- current task diff or full PR base/head, including changed files, affected entry points, and the approved scope;
 - builder/test evidence and Destroy Report;
 - applicable contracts, repository standards, and accepted deviations.
 
@@ -31,20 +31,31 @@ For higher-risk work (for example, a change to authorization or data integrity),
 
 ## Procedure
 
-1. Start from the accepted requirements and human decisions, not the previous verdict. For a full review (including “review again”), inspect every changed file in scope at the current revision, tracing relevant callers, contracts, configuration, and tests.
-2. Form first-hand findings from that inspection. Then reconcile builder claims, prior verdicts, test results, and destroyer findings with the current code. If earlier conclusions are already in context, verify them rather than assuming they hold.
-   For changed states, events, or contract values, verify the affected readers against the writer's new behavior. A passing write-path test does not establish that existing readers still interpret the value correctly.
-3. Label an explicitly requested finding recheck with its finding IDs and scope. Clearing one finding does not by itself establish a full-scope verdict.
+1. Start from the accepted requirements and human decisions, not the previous verdict. For a full review (including “review again”), inspect the whole requested diff at the current revision and [map the impact](#review-coverage). Scope and lanes tell you where to start; they do not exclude affected code that did not change. Finish the first-hand pass before issuing a full verdict, even if you find a blocker early.
+2. Form first-hand findings, then reconcile builder claims, tests, destroyer evidence, prior findings, and human decisions. If earlier conclusions are already in context, verify them rather than assuming they hold.
+3. Label a finding-only recheck with its IDs and scope. For remediation, review the coherent fix batch, affected neighboring paths, and any prior coverage gaps. Reuse still-valid coverage for unchanged paths; if earlier coverage was incomplete, clearing a finding does not establish a full-scope verdict. Keep existing finding IDs, carry explicit deferrals forward, and report only newly actionable work. For any newly reported blocker, say whether the fix introduced it, new evidence exposed it, or earlier review missed it. A missed applicable blocker still counts. Reopen a deferred concern only with materially new evidence.
 4. Classify pre-existing issues as `DEFERRED` unless the changed workflow depends on them, exposes them, or increases their impact.
 5. For each blocker, name the violated requirement or material risk, where and how the failure can occur, supporting evidence, consequence, and smallest required outcome. A concrete source path, realistic reproduction, or operational evidence can establish a serious defect before an incident.
 6. Challenge unnecessary complexity as well as missing behavior. Ask what would break or become unsafe without a new layer or restriction. Check legitimate use and required rejections. Breaking a supported client is a defect; shorter equivalent code is an improvement; an imagined future client is speculation. Don't demand a rewrite or extra model pass without a demonstrated need.
 7. Emit one verdict and post the canonical Review Report.
+
+## Review Coverage
+
+Group changes by behavior, not just by file. Search references to changed entry points and contracts to find materially distinct callers and consumers, including unchanged code, configuration, and readers of written state. Trace each affected path from real inputs to observable outcomes, including consequential denials, failures and fallbacks. Do not expand into unrelated debt.
+
+- **Consumers:** Check actual inputs, defaults, response/error handling and interpretations of changed values. A passing test for a new caller or a write path does not prove existing consumers still work.
+- **Data boundaries:** Trace sensitive data across authorization, model context, tools, downstream receivers, persistence and telemetry where applicable. Verify enforcement at the actual boundary; prompts and skill instructions are not access or disclosure controls. Check the valid path too.
+- **Continuations:** For later turns, reloads, callbacks and retries, trace the inputs and state production actually carries forward and what binds them to the original action or choice. A test that holds IDs, versions or tool results in fixture-only variables does not prove the real continuation can recover them.
+- **Evidence:** Inspect what tests replace and actually assert. Cite code and tests that prove the contract's meaningful outcomes, separating source inspection, executed verification, and unchecked paths. Cover each material failure mechanism, not every permutation. Do not add speculative gates or rerun unchanged checks just for ceremony.
+
+Include a populated `## Review coverage` section in the existing report: affected behavior, callers/boundaries inspected, evidence, and material gaps. A small change may need only a few bullets. An uninspected material path makes coverage incomplete; still report established blockers. For inspected paths, judge missing proof by the contract and risk, not by whether a particular test framework or tool was run. Give one verdict and one actionable findings list, rather than successive verdicts for each path.
 
 ## Exact Verdicts
 
 - `SHIP IT` — the requested full scope has been reviewed and no blocker remains; warnings/deferred items are recorded.
 - `CHANGES NEEDED: <exact problem>` — one or more evidence-backed blockers have a bounded remediation path.
 - `ESCALATE: <exact decision>` — a human/product/architecture/risk decision is required.
+- `BLOCKED: <unchecked scope or missing input>` — inspection or evidence needed for a verdict is incomplete. In a PR handoff, report this as `INCOMPLETE`. When a blocker is already established, report it and identify the incomplete coverage separately.
 
 Use the exact heading:
 
@@ -52,7 +63,7 @@ Use the exact heading:
 ## 👀 Review Report: <sprint-or-task-id> Round <N>
 ```
 
-Report the revision or working diff inspected, actual coverage and gaps, findings, evidence checked, and next owner. Label review of your own implementation as self-review, not independent review. If required inspection is unfinished, report `BLOCKED` with the remaining scope rather than issuing a clean verdict; if independence is required, hand off to a separate reviewer.
+Report the revision or working diff inspected, `Review coverage`, findings, verification expected for each blocker, and the next owner. Label review of your own implementation as self-review, not independent review. For a fresh PR review session, return the report to the orchestrator instead of posting directly.
 
 ## Blocking Conditions
 
@@ -64,4 +75,4 @@ Do not return `SHIP IT` because tests pass alone. Do not return `CHANGES NEEDED`
 
 ## Handoff
 
-For `CHANGES NEEDED`, route each finding to the responsible builder through team-lead. For `ESCALATE`, identify the smallest decision and affected task. For `SHIP IT`, hand off to the commit gate.
+For `CHANGES NEEDED`, route actionable findings as a coherent remediation batch through team-lead. For `ESCALATE`, identify the smallest decision and affected task. For `BLOCKED`, identify what would complete the inspection; do not loop on an unchanged evidence gap. For `SHIP IT`, advance the existing gate. Warnings and deferred items do not extend the remediation loop.

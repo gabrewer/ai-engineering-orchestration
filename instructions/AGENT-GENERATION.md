@@ -51,7 +51,13 @@ For new and existing projects, adapt the [always-loaded guidance](ENGINEERING-PH
 
 Apply the same judgment to generation. Reuse existing instructions; don't add rules for hypothetical problems or impose conventions from another stack. Tailor only the relevant decisions from the [philosophy](ENGINEERING-PHILOSOPHY.md) and canonical role contracts into native agents, skills, and prompts. Preserve those decisions when a worker runs in isolation. Avoid duplicating policy, adding checklists, or creating approval steps. On existing projects, keep equivalent guidance and intentional customizations. Propose targeted changes to conflicting or redundant rules in their owning files; resolve material conflicts with the human before editing.
 
-During generation validation, trace the ordinary outcome and a consequential failure from design through testing. Check that valid alternatives survive handoffs, a required protection still holds, and an optional improvement doesn't become a release condition. Adapt the example to the project. This checks instruction consistency, not live-agent behavior.
+During the review walkthrough below, trace the ordinary outcome and a consequential failure from design through testing. Check that valid alternatives survive handoffs, a required protection still holds, and an optional improvement doesn't become a release condition. Adapt the example to the project. This checks instruction consistency, not live-agent behavior.
+
+## Carry review coverage into generated workflows
+
+For every generated team, preserve the [finding criteria](ENGINEERING-PHILOSOPHY.md#how-to-apply-it) and [canonical review coverage and recheck rules](agents/review-agent.md#review-coverage) in the native reviewer. Make generated Team Lead and PR review entry points require that coverage before accepting a clean verdict. This applies across tools and state backends; use their existing reviewer and report, not an extra role, artifact, or release gate. Preserve local rules about review authority, posting and test requirements.
+
+During generation validation, trace a representative change through an unchanged consumer and a meaningful failure path. For workflows with private data or continuation state, also verify the generated reviewer follows data to its allowed destinations and checks what the real next invocation receives. Confirm that unchecked material paths are reported as incomplete, and that remediation rechecks reuse valid evidence and honor deferrals. Existing repos can adopt this in place through the starter refresh flow.
 
 ## Tailor the starter retro before finishing setup
 
