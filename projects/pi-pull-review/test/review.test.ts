@@ -70,6 +70,10 @@ for (const mode of ['standalone','extension replay','previous turn','lookalike',
 });
 for(const [scenario,verdict,report,expected] of [
   ['valid coverage','SHIP IT','## Review coverage\n\n- Inspected the changed route and its existing caller.','SHIP IT'],
+  ['nested coverage','SHIP IT','## Review coverage\r\n### Consumers\r\n- Checked export readers.\r\n### Evidence\r\n- Regression passed.','SHIP IT'],
+  ['empty subsections','SHIP IT','## Review coverage\n### Consumers\n### Evidence\n## Findings\nNone.','INCOMPLETE'],
+  ['bold verdict only','SHIP IT','## Review coverage\n\n**Verdict:** SHIP IT','INCOMPLETE'],
+  ['separator only','PASS','## Review coverage\n\n---\n\n## Findings\nNone.','INCOMPLETE'],
   ['missing coverage','SHIP IT','No findings.','INCOMPLETE'],
   ['empty coverage','SHIP','## Review coverage\n\n## Findings\nNone.','INCOMPLETE'],
   ['known blocker','CHANGES NEEDED','A blocker remains; coverage is incomplete.','CHANGES NEEDED'],
