@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/orchestration-hero.svg" alt="AI Engineering Orchestration — a journey, not a destination; an ongoing circular engineering loop" width="100%">
+  <img src="docs/media/orchestration-hero.svg" alt="AI Engineering Orchestration — a journey, not a destination; an approved task graph with retrospective feedback" width="100%">
 </p>
 
 <h1 align="center">AI Engineering Orchestration</h1>
@@ -29,33 +29,35 @@ That does not make engineering judgment less important. It makes it more visible
 
 This repository is where I develop and share the practical side of that shift: the role contracts, project-specific setup instructions, reusable skills, and Pi extensions that help take a real software change from intent to verifiable delivery, then use what we learn to improve the next iteration.
 
-It is not a universal prescription. I want the workflows to be understandable, adaptable, and useful in real repositories—not impressive diagrams that cannot survive contact with an existing codebase.
+This is an approach I am exploring and evolving as the technology changes. I want to keep up with what becomes possible, learn from real engineering work, and share what is useful. It is not a universal prescription or a claim that this is the best way to work.
 
-## The workflow at a glance
+## Orchestration is a graph, not a pipeline
 
 <p align="center">
-  <img src="docs/media/orchestration-flow.svg" alt="Human-led engineering loop: define intent, gather context, plan, approve, execute, verify, review, accept, and retrospect to improve the next iteration" width="100%">
+  <img src="docs/media/orchestration-flow.svg" alt="An example approved dependency graph: the team lead schedules ready tasks, manages verification and integration, and returns material changes to planning. Retrospectives feed improvements back into future work." width="100%">
 </p>
 
-The guiding idea is straightforward:
+The PM defines the work as a graph of tasks and dependencies in the sprint manifest. Once a human approves that plan, the team lead decides how to traverse it: which tasks are ready, which can safely run in parallel, how to route specialized workers, and how to respond to evidence and failures. It respects the approved dependencies, scope and required gates. Material changes go back to planning for approval; independent tasks need not wait for unrelated work.
 
-| Stage | What it produces | Who owns the decision |
+The task graph is acyclic. The learning process around it is not. The diagram illustrates one possible graph, not a prescribed sequence of steps or a claim that the system automatically rewrites its plan.
+
+| Responsibility | What it produces | Who owns the decision |
 | --- | --- | --- |
 | **Define intent** | The problem, desired outcome, and constraints | Human owner |
 | **Understand context** | Repository facts, existing conventions, risks, and open questions | Engineer and Pi, grounded in evidence |
-| **Plan** | Reviewable scope, tasks, dependencies, and acceptance criteria | `/pm-agent`; human reviews |
-| **Execute** | Scoped implementation and integration evidence | `/team-lead`, after explicit approval |
+| **Plan** | Reviewable task graph, scope, dependencies, write paths, acceptance criteria | `/pm-agent`; human approves |
+| **Traverse the graph** | Ready-task dispatch, worker routing, remediation and verified integration | `/team-lead`, within approved dependencies and scope |
 | **Verify and review** | Tests, coverage, findings, and unresolved risks | Project checks and a separately invoked `/pull-request` workflow |
 | **Accept** | A decision about whether the result meets the goal | Human owner |
 | **Retrospect and improve** | Evidence-backed improvements to instructions, skills, or verification checks | Human invokes `/skill:retro` and approves proposed changes |
 
 **A plan is not permission to execute. A review is not permission to merge.** Those are intentional boundaries, not incidental implementation details.
 
-### The retrospective closes the loop
+### The retrospective makes the process evolve
 
 **This is a journey, not a destination.** The retrospective is what makes this approach work: each delivery gives us an opportunity to improve how we engineer the next one. When an engineer has to correct an assumption, repeat an instruction, or catch a missed check, that is an opportunity to improve how the next session operates instead of relying on someone to make the same correction again.
 
-Run [`/skill:retro`](.agents/skills/retro/SKILL.md) after a meaningful session or sprint. Review the evidence, identify the cause, and propose a small, durable improvement in the appropriate instruction, skill, test, or check. Apply only human-approved changes and verify them. Those improvements feed back into the next iteration. Retro is human-invoked, not a release gate or an automatic self-modification mechanism.
+Run [`/skill:retro`](.agents/skills/retro/SKILL.md) after a meaningful session or sprint. Review the evidence, identify the cause, and propose a small, durable improvement in the appropriate instruction, skill, test, or check. Apply only human-approved changes and verify them. Those improvements can inform future planning, worker routing, implementation or verification. As the models, tools and our experience evolve, so can the engineering process. Retro is human-invoked, not a release gate or an automatic self-modification mechanism.
 
 ## What is here today
 
@@ -142,7 +144,7 @@ If `/pm-agent` is not visible, check the current working directory, `.pi/prompts
 When you're ready to go further, the components remain distinct:
 
 - **`/pm-agent`** — produce and refine the plan. [Planning contract](instructions/TEAM-ORCHESTRATION.md)
-- **`/team-lead`** — coordinate implementation after the human approves it. [Pi setup](instructions/TOOL-PI.md)
+- **`/team-lead`** — traverse the approved task graph, scheduling ready tasks and coordinating workers, gates and verified integration. [Pi setup](instructions/TOOL-PI.md)
 - **`/sprint <target>`** — optionally execute a specifically approved sprint with the [Pi sprint extension](projects/pi-sprint/README.md).
 - **`/pull-request`** — separately invoke PR preparation and review. [Fresh-review extension](projects/pi-pull-review/README.md)
 - **`/skill:retro`** — reflect on a session or sprint, identify the root cause of repeated corrections, and propose and verify approved improvements to the engineering process. [Retrospective](.agents/skills/retro/SKILL.md)
