@@ -1,27 +1,95 @@
-# AI Engineering Orchestration
+<p align="center">
+  <img src="docs/media/orchestration-hero.svg" alt="AI Engineering Orchestration — from intent to verified outcomes" width="100%">
+</p>
 
-Add a planning, implementation, and review workflow to a project you already work on with **Pi**. This repo provides the instructions, starter skills, and extensions; Pi generates the prompts and worker skills for your project. Pi is the only supported harness.
+<h1 align="center">AI Engineering Orchestration</h1>
 
-The first win: take one real change and get a reviewable plan without touching application code or starting a sprint.
+<p align="center">
+  <strong>From intent to verified outcomes.</strong><br>
+  A practical, human-directed workflow for planning, building, and reviewing software with AI.
+</p>
 
-## Quickstart: add it to an existing repo
+<p align="center">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-315C83?style=flat-square"></a>
+  <a href="instructions/TOOL-PI.md"><img alt="Harness: Pi" src="https://img.shields.io/badge/harness-Pi-146D68?style=flat-square"></a>
+  <a href="docs/WORKFLOW-EXISTING-PROJECT.md"><img alt="Start with an existing project" src="https://img.shields.io/badge/start-existing_project-315C83?style=flat-square"></a>
+  <a href="docs/WORKFLOW-NEW-PROJECT.md"><img alt="New project setup" src="https://img.shields.io/badge/setup-new_project-315C83?style=flat-square"></a>
+</p>
 
-### 1. Copy the starter files
+> [!IMPORTANT]
+> **This is an evolving engineering workflow, not a turnkey autonomous coding platform.** The instructions and extensions in this repository are real artifacts I use and refine, but project-specific prompts and skills must be generated for each codebase. **Pi is the supported harness.** Installation does not authorize an agent to execute work, publish pull requests, or merge code.
 
-Have a local checkout of this repo and one of your project. Make sure `pi --version` works and Pi can use a model before starting.
+## Why this exists
 
-| Copy from this repo | Put it in your project | When you need it |
+I have spent more than three decades building software and leading teams. AI is changing how I spend my engineering time. I write less implementation code directly and spend more time defining the problem, explaining constraints, making tradeoffs, coordinating work, and checking results.
+
+That does not make engineering judgment less important. It makes it more visible.
+
+**AI can reduce the mechanics of implementation. It cannot take ownership of the outcome.**
+
+This repository is where I develop and share the practical side of that shift: the role contracts, project-specific setup instructions, reusable skills, and Pi extensions that help take a real software change from intent to verifiable delivery.
+
+It is not a universal prescription. I want the workflows to be understandable, adaptable, and useful in real repositories—not impressive diagrams that cannot survive contact with an existing codebase.
+
+## The workflow at a glance
+
+<p align="center">
+  <img src="docs/media/orchestration-flow.svg" alt="Human-led engineering flow: define intent, gather context, plan, approve, execute, verify and review" width="100%">
+</p>
+
+The guiding idea is straightforward:
+
+| Stage | What it produces | Who owns the decision |
 | --- | --- | --- |
-| `instructions/` | `instructions/` | Required. Includes the generation guide, workflow rules, Pi setup guide, and role contracts. |
-| `.agents/skills/` | `.agents/skills/` | Starter skills. `retro` and `refresh` are part of setup; `inspire` and `brainstorm` help shape ideas. |
-| `projects/pi-sprint/` | `.pi/extensions/pi-sprint/` | Optional: run approved sprints with isolated workers. See the [sprint extension setup](projects/pi-sprint/README.md). |
-| `projects/pi-pull-review/` | `.pi/extensions/pi-pull-review/` | Optional: review PRs in a fresh session. See the [PR review setup](projects/pi-pull-review/README.md), especially if you already have a model router. |
+| **Define intent** | The problem, desired outcome, and constraints | Human owner |
+| **Understand context** | Repository facts, existing conventions, risks, and open questions | Engineer and Pi, grounded in evidence |
+| **Plan** | Reviewable scope, tasks, dependencies, and acceptance criteria | `/pm-agent`; human reviews |
+| **Execute** | Scoped implementation and integration evidence | `/team-lead`, after explicit approval |
+| **Verify and review** | Tests, coverage, findings, and unresolved risks | Project checks and a separately invoked `/pull-request` workflow |
+| **Accept** | A decision about whether the result meets the goal | Human owner |
 
-Merge directories rather than replacing them. Keep your project's `AGENTS.md`, Pi settings, and any equivalent skills or prompts; review overlaps before changing them. Copy extension source and package files, not `node_modules`. Neither extension is needed for the first plan. If you defer one, leave its directory out of `.pi/extensions/` until you're ready to use it.
+**A plan is not permission to execute. A review is not permission to merge.** Those are intentional boundaries, not incidental implementation details.
 
-### 2. Open Pi in your project and generate its setup
+## What is here today
 
-From the **target project's root**, run `pi` and paste this:
+<table>
+<tr><th>Area</th><th>What you can explore</th></tr>
+<tr><td><strong>Project setup</strong></td><td><a href="docs/WORKFLOW-EXISTING-PROJECT.md">Existing-project workflow</a> and <a href="docs/WORKFLOW-NEW-PROJECT.md">new-project workflow</a>; adapt orchestration to the repository rather than replacing its conventions.</td></tr>
+<tr><td><strong>Agent generation</strong></td><td><a href="instructions/AGENT-GENERATION.md">Generation guidance</a> and <a href="instructions/agents/README.md">canonical role contracts</a> for project-specific prompts and worker skills.</td></tr>
+<tr><td><strong>Planning and delivery</strong></td><td><a href="instructions/TEAM-ORCHESTRATION.md">Orchestration rules</a> and <a href="instructions/TOOL-PI.md">Pi configuration</a> for planning, execution, and review boundaries.</td></tr>
+<tr><td><strong>Reusable skills</strong></td><td><a href=".agents/skills/brainstorm/SKILL.md">brainstorm</a>, <a href=".agents/skills/inspire/SKILL.md">inspire</a>, <a href=".agents/skills/retro/SKILL.md">retro</a>, and <a href=".agents/skills/refresh/SKILL.md">refresh</a>.</td></tr>
+<tr><td><strong>Pi sprint workers</strong></td><td><a href="projects/pi-sprint/README.md">Optional extension</a> for executing an approved sprint with isolated workers and explicit handoff boundaries. Includes <a href="projects/pi-sprint/test">tests</a>.</td></tr>
+<tr><td><strong>Pi pull-request review</strong></td><td><a href="projects/pi-pull-review/README.md">Optional extension</a> for fresh-context PR review and model-routing behavior. Includes <a href="projects/pi-pull-review/test">tests</a>.</td></tr>
+</table>
+
+For the engineering principles behind these choices, read [**Ship, Learn, Improve**](docs/engineering-philosophy.md). For a shorter explanation of the concepts and boundaries, see [**How the pieces fit together**](docs/CONCEPTS.md).
+
+## Quickstart: add orchestration to an existing project
+
+**First goal:** produce one reviewable plan for a real change, without modifying application code or starting a sprint.
+
+### 1. Prepare the project
+
+You need:
+
+- A local checkout of **this** repository and of the **target** project.
+- [Pi](https://pi.dev) installed and able to access a model (`pi --version` should work). If you use a different Pi distribution, verify compatible project prompt and skill discovery before following these steps.
+- Permission to review the setup changes in your target project.
+
+Copy or merge only the assets you need:
+
+| From this repository | Into the target project | Purpose |
+| --- | --- | --- |
+| `instructions/` | `instructions/` | **Required:** generation, philosophy, orchestration, Pi setup, and role contracts |
+| `.agents/skills/` | `.agents/skills/` | Starter skills; `retro` and `refresh` are part of the standard setup |
+| `projects/pi-sprint/` | `.pi/extensions/pi-sprint/` | **Optional:** approved-sprint worker execution |
+| `projects/pi-pull-review/` | `.pi/extensions/pi-pull-review/` | **Optional:** fresh-context PR review |
+
+**Merge; do not blindly overwrite.** Preserve the target project's `AGENTS.md`, existing Pi settings, prompts, skills, and conventions. Copy extension source and package files, not `node_modules`. You do **not** need either extension for the first plan. If the target already has a model router, review the [pull-review installation notes](projects/pi-pull-review/README.md) before installing that extension.
+
+### 2. Generate project-specific Pi resources
+
+From the **target project's root**, start `pi` and paste:
 
 ```text
 Set up this repository for Pi orchestration. Read
@@ -45,27 +113,51 @@ setup files. Do not write application code, plan or run a sprint, or
 publish anything during setup.
 ```
 
-Choose `filesystem` to keep plans under `docs/sprints/` in the target repo with no GitHub issue writes. Choose `github-issues` if GitHub Issues is already where you track work; check `gh auth status` and repository access first. In that mode, planning writes to GitHub issues, so use a repo and change where you want those records. Don't switch an existing backend just to try the example.
+For state, choose either `filesystem` (plans stored in the target repository, typically under `docs/sprints/`) or `github-issues` (plans recorded through GitHub Issues; verify `gh auth status` and write access first). Keep an existing backend choice unless you explicitly decide to migrate it.
 
-### 3. Reload and get your first plan
+### 3. Get your first plan
 
-Review the generated diff, then run `/reload` in Pi. Start typing `/pm-agent` and check that it appears in autocomplete. Pick a small, real change, for example:
+Review the generated diff. In Pi, run `/reload`, confirm `/pm-agent` is discoverable, then request a small, real change:
 
 ```text
 /pm-agent Plan a README update showing how to run this project's existing test suite. Planning only; stop after recording the plan.
 ```
 
-Or point `/pm-agent` at an existing brief or issue. Look for a sprint file under `docs/sprints/` or the linked GitHub issue, depending on your backend. It should say what is in and out of scope, what tasks depend on each other, how you'll know the change is done, and what commands verify it. Review that plan before giving any execution approval. If Pi asks about a missing product decision, answer it rather than having it guess.
+Review the resulting plan in `docs/sprints/` or its GitHub issue. It should identify scope, dependencies, acceptance criteria, and how the work will be verified. **Do not approve execution merely because a plan was generated.**
 
-If `/pm-agent` isn't listed, check that Pi is open in the target repo, `.pi/prompts/pm-agent.md` exists, and project prompt discovery isn't disabled in your settings. Then `/reload` again. If planning can't find the backend, check for exactly one `**State backend:**` marker in the root `AGENTS.md`. For GitHub failures, also check `gh auth status` and access to the intended repo before retrying.
+If `/pm-agent` is not visible, check the current working directory, `.pi/prompts/pm-agent.md`, Pi project prompt discovery, and `/reload`. If planning cannot find its backend, confirm that `AGENTS.md` has exactly one `**State backend:**` marker. For GitHub-backed plans, also check authenticated `gh` access.
 
-## Where to go next
+> [!TIP]
+> Starting a new product instead? Follow the [new-project workflow](docs/WORKFLOW-NEW-PROJECT.md), which begins with the product brief rather than an existing codebase.
 
-- [Existing-project workflow](docs/WORKFLOW-EXISTING-PROJECT.md) — a deeper setup checklist for preserving repo conventions and verifying a generated team.
-- [New-project workflow](docs/WORKFLOW-NEW-PROJECT.md) — start from an idea or brief when there isn't a codebase yet.
-- [Engineering philosophy](instructions/ENGINEERING-PHILOSOPHY.md) — shared guidance for the generated team.
-- [Pi configuration](instructions/TOOL-PI.md) — prompt and skill layout, model routing, and command boundaries.
-- [Orchestration rules](instructions/TEAM-ORCHESTRATION.md) — what `/pm-agent` records, what `/team-lead` executes after approval, and the checks both enforce. With the sprint extension installed, `/sprint <target>` explicitly authorizes execution of that sprint. `/pull-request` is separate and never authorizes merging.
-- [`/skill:retro`](.agents/skills/retro/SKILL.md) and [`/skill:refresh`](.agents/skills/refresh/SKILL.md) — improve an already configured repo without regenerating the whole setup.
+## Beyond the first plan
 
-This is the workflow I use and refine in real projects, not a framework you have to adopt wholesale. Keep the pieces that help your team define intent, verify outcomes, and improve how it works.
+When you're ready to go further, the components remain distinct:
+
+- **`/pm-agent`** — produce and refine the plan. [Planning contract](instructions/TEAM-ORCHESTRATION.md)
+- **`/team-lead`** — coordinate implementation after the human approves it. [Pi setup](instructions/TOOL-PI.md)
+- **`/sprint <target>`** — optionally execute a specifically approved sprint with the [Pi sprint extension](projects/pi-sprint/README.md).
+- **`/pull-request`** — separately invoke PR preparation and review. [Fresh-review extension](projects/pi-pull-review/README.md)
+- **`/skill:retro` and `/skill:refresh`** — learn from real corrections and keep a configured repository aligned with current evidence. [Retro](.agents/skills/retro/SKILL.md) · [Refresh](.agents/skills/refresh/SKILL.md)
+
+Read each component's setup requirements and authority boundaries before use. The tools do not silently upgrade planning, review, or model output into approval.
+
+## How this relates to gabCode
+
+I am also building [**gabCode**](https://github.com/gabrewer/gabCode), a **worktree-first, console-centric developer workspace** for CLI coding harnesses and parallel work. gabCode explores the **developer environment**; this repository explores the **engineering workflow**.
+
+They complement one another, but **neither depends on the other**. gabCode is intended to support multiple CLI harnesses and workflows, while AI Engineering Orchestration currently targets Pi.
+
+## What I believe
+
+Useful software is still the goal. AI changes the implementation mechanics, not the responsibility to understand the problem, protect what matters, make deliberate tradeoffs, and demonstrate that the result works.
+
+I favor **small, reversible improvements over unnecessary machinery**, verification of real outcomes over ceremonial checklists, and honest reporting of what has and has not been tested.
+
+This is a living body of work. I share it so other engineers can explore the ideas, adapt the parts that help, and challenge the parts that don't.
+
+— [Greg Brewer](https://github.com/gabrewer)
+
+## License
+
+[MIT](LICENSE).
